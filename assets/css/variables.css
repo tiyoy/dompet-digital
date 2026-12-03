@@ -1,0 +1,155 @@
+/* ==========================================================================
+   CSS Custom Properties & Themes (Dark / Light / System)
+   Reference Palette — Strict Flat Solid Colors (Zero Gradients)
+   ========================================================================== */
+
+:root {
+  /* Brand & Semantic Colors (Light Mode) */
+  --color-income: #158059;
+  --color-income-hover: #0F6A49;
+  --color-income-soft: #E8F6F0;
+  --color-income-border: #B7E4D1;
+
+  --color-expense: #DC2626;
+  --color-expense-hover: #B91C1C;
+  --color-expense-soft: #FEF2F2;
+  --color-expense-border: #FECACA;
+
+  --color-amber: #D97706;
+  --yellow: var(--color-amber);
+  --color-primary: #158059;
+  --color-primary-hover: #0F6A49;
+  --color-primary-fg: #FFFFFF;
+
+  /* Hero Balance Card (Deep Forest Emerald in both themes) */
+  --hero-bg: #0E5A3E;
+  --hero-inner-bg: rgba(255, 255, 255, 0.10);
+  --hero-ring: rgba(255, 255, 255, 0.06);
+  --hero-text: #FFFFFF;
+  --hero-muted: rgba(236, 253, 245, 0.78);
+  --hero-clock: #F2B84B;
+  --hero-dot-inc: #34D399;
+  --hero-dot-exp: #FB7185;
+
+  /* Neutral Surfaces */
+  --bg-app: #F4F6F5;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #EEF2F0;
+  --bg-nav-active: #E6F4EE;
+  --bg-overlay: rgba(10, 16, 13, 0.62);
+
+  /* Text Colors */
+  --text-primary: #111915;
+  --text-secondary: #43524A;
+  --text-muted: #6A7A72;
+  --text-inverse: #FFFFFF;
+
+  /* Borders & Dividers */
+  --border-color: #E2E8E5;
+  --border-strong: #CBD5D0;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(10, 16, 13, 0.04);
+  --shadow-md: 0 4px 14px rgba(10, 16, 13, 0.08);
+  --shadow-lg: 0 12px 30px rgba(10, 16, 13, 0.16);
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout & Spacing */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  --sidebar-width: 248px;
+  --bottom-nav-height: 68px;
+  --content-max: 900px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 220ms ease;
+}
+
+/* Automatic Dark Mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-income: #2ECC8F;
+    --color-income-hover: #25B67E;
+    --color-income-soft: #142E24;
+    --color-income-border: #1E4636;
+
+    --color-expense: #F87171;
+    --color-expense-hover: #EF4444;
+    --color-expense-soft: #311518;
+    --color-expense-border: #552126;
+
+    --color-amber: #F2B84B;
+    --color-primary: #2ECC8F;
+    --color-primary-hover: #25B67E;
+    --color-primary-fg: #052619;
+
+    --hero-bg: #0C3D2A;
+    --hero-inner-bg: rgba(255, 255, 255, 0.07);
+    --hero-ring: rgba(255, 255, 255, 0.045);
+
+    --bg-app: #0D110F;
+    --bg-surface: #141917;
+    --bg-surface-alt: #1A211E;
+    --bg-nav-active: #142E24;
+    --bg-overlay: rgba(0, 0, 0, 0.72);
+
+    --text-primary: #F3F6F4;
+    --text-secondary: #B7C4BD;
+    --text-muted: #84948B;
+    --text-inverse: #0D110F;
+
+    --border-color: #212A25;
+    --border-strong: #2F3C35;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Explicit Dark Theme */
+:root[data-theme="dark"] {
+  --color-income: #2ECC8F;
+  --color-income-hover: #25B67E;
+  --color-income-soft: #142E24;
+  --color-income-border: #1E4636;
+
+  --color-expense: #F87171;
+  --color-expense-hover: #EF4444;
+  --color-expense-soft: #311518;
+  --color-expense-border: #552126;
+
+  --color-amber: #F2B84B;
+  --color-primary: #2ECC8F;
+  --color-primary-hover: #25B67E;
+  --color-primary-fg: #052619;
+
+  --hero-bg: #0C3D2A;
+  --hero-inner-bg: rgba(255, 255, 255, 0.07);
+  --hero-ring: rgba(255, 255, 255, 0.045);
+
+  --bg-app: #0D110F;
+  --bg-surface: #141917;
+  --bg-surface-alt: #1A211E;
+  --bg-nav-active: #142E24;
+  --bg-overlay: rgba(0, 0, 0, 0.72);
+
+  --text-primary: #F3F6F4;
+  --text-secondary: #B7C4BD;
+  --text-muted: #84948B;
+  --text-inverse: #0D110F;
+
+  --border-color: #212A25;
+  --border-strong: #2F3C35;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.55);
+}

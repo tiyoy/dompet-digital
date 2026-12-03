@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0C3D2A">
+  <meta name="description" content="Aplikasi Web PWA catatan keuangan pribadi harian, bulanan, dan tahunan yang ringan, cepat, dan offline-first.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Catatan Keuangan — Dompet Digital</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./assets/css/variables.css">
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <link rel="stylesheet" href="./assets/css/components.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- ==================== DESKTOP LEFT SIDEBAR ==================== -->
+    <aside class="desktop-sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/>
+            <circle cx="16.5" cy="13" r="1.5"/>
+          </svg>
+        </div>
+        <span class="sidebar-brand-title">Catatan Keuangan</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="sidebar-nav-item is-active" data-view="dashboard" aria-current="page">
+          <span data-nav-icon="home"></span>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-view="transactions">
+          <span data-nav-icon="list"></span>
+          <span>Transaksi</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-view="reports">
+          <span data-nav-icon="chart"></span>
+          <span>Laporan</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-view="settings">
+          <span data-nav-icon="settings"></span>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-actions">
+        <button type="button" id="btn-sidebar-add" class="sidebar-cta-primary">
+          <span id="icon-sidebar-plus"></span>
+          <span>Tambah Transaksi</span>
+        </button>
+        <button type="button" id="btn-sidebar-transfer" class="sidebar-cta-secondary">
+          <span id="icon-sidebar-transfer"></span>
+          <span>Pindah Saldo</span>
+        </button>
+        <button type="button" id="btn-sidebar-scan" class="sidebar-cta-secondary">
+          <span id="icon-sidebar-scan"></span>
+          <span>Scan Struk</span>
+        </button>
+        <button type="button" id="btn-sidebar-theme" class="sidebar-cta-secondary">
+          <span id="icon-sidebar-theme"></span>
+          <span id="label-sidebar-theme">Ganti Tema</span>
+        </button>
+      </div>
+
+      <p class="sidebar-helper">
+        Catat pemasukan &amp; pengeluaran harian, pantau laporan bulanan dan tahunan, dan cadangkan data kapan saja lewat menu Pengaturan.
+      </p>
+
+      <div class="sidebar-status-row">
+        <span id="network-status" class="status-pill" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="network-status-text">Online</span>
+        </span>
+        <button type="button" id="btn-install-pwa" class="btn btn-secondary btn-sm" hidden>Instal</button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="app-main" class="app-main">
+      <!-- ==================== DASHBOARD VIEW ==================== -->
+      <section id="view-dashboard" class="view-section is-active" aria-label="Dashboard">
+        <!-- Deep Forest Emerald Hero Balance Card -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-label">Saldo saat ini</span>
+            <div class="hero-clock-wrap">
+              <div id="hero-live-date" class="hero-date"></div>
+              <div id="hero-live-clock" class="hero-clock tabular-nums">00:00:00</div>
+            </div>
+          </div>
+          <div id="dash-total-balance" class="hero-balance tabular-nums">Rp 0</div>
+          <div id="dash-hero-subtitle" class="hero-subtitle">Semua waktu · 0 transaksi</div>
+          <div class="hero-metrics">
+            <div class="hero-metric-box">
+              <span class="hero-metric-label">
+                <span class="dot-indicator is-income"></span>
+                <span>Pemasukan bulan ini</span>
+              </span>
+              <span id="dash-month-income" class="hero-metric-value tabular-nums">Rp 0</span>
+            </div>
+            <div class="hero-metric-box">
+              <span class="hero-metric-label">
+                <span class="dot-indicator is-expense"></span>
+                <span>Pengeluaran bulan ini</span>
+              </span>
+              <span id="dash-month-expense" class="hero-metric-value tabular-nums">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dompet Saya Section (Reference Match) -->
+        <div class="section-header">
+          <h2 class="section-title">Dompet saya</h2>
+          <button type="button" id="btn-dash-transfer" class="section-link">
+            <span id="icon-dash-transfer"></span>
+            <span>Pindah saldo</span>
+          </button>
+        </div>
+
+        <div id="dash-wallets-grid" class="wallets-grid"></div>
+        <p class="wallet-helper">
+          Saldo per dompet dihitung dari transaksi di dompet tersebut + transfer masuk/keluar. Ketuk dompet untuk lihat transaksinya.
+        </p>
+
+        <!-- 4-Card Quick Action Strip (Exact Order from 1.jpeg) -->
+        <div class="grid-4">
+          <button type="button" id="qa-scan" class="quick-action-card">
+            <span class="quick-action-icon" style="background-color: #158059;" id="icon-qa-scan"></span>
+            <span class="quick-action-text">
+              <span class="quick-action-title">Scan Struk</span>
+              <span class="quick-action-desc">Foto / upload struk, total terbaca otomatis</span>
+            </span>
+          </button>
+          <button type="button" id="qa-transfer" class="quick-action-card">
+            <span class="quick-action-icon" style="background-color: #2563EB;" id="icon-qa-transfer"></span>
+            <span class="quick-action-text">
+              <span class="quick-action-title">Pindah Saldo</span>
+              <span class="quick-action-desc">Tunai &harr; Bank &harr; E-Wallet</span>
+            </span>
+          </button>
+          <button type="button" id="qa-wallet" class="quick-action-card">
+            <span class="quick-action-icon" style="background-color: #7C3AED;" id="icon-qa-wallet"></span>
+            <span class="quick-action-text">
+              <span class="quick-action-title">Tambah Dompet</span>
+              <span class="quick-action-desc">Bank, e-wallet, atau tunai baru</span>
+            </span>
+          </button>
+          <button type="button" id="qa-backup" class="quick-action-card">
+            <span class="quick-action-icon" style="background-color: #D97706;" id="icon-qa-backup"></span>
+            <span class="quick-action-text">
+              <span class="quick-action-title">Ekspor Backup</span>
+              <span class="quick-action-desc">Simpan cadangan JSON semua data</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- 4-Column Mini KPI Summary Row -->
+        <div class="grid-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Transaksi bulan ini</span>
+            <span id="kpi-month-count" class="kpi-value tabular-nums">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Rata-rata keluar / hari</span>
+            <span id="kpi-avg-daily" class="kpi-value tabular-nums">Rp 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pengeluaran terbesar</span>
+            <span id="kpi-max-expense" class="kpi-value tabular-nums text-expense">Rp 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Saldo bersih bulan ini</span>
+            <span id="kpi-month-net" class="kpi-value tabular-nums text-income">Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Recent Activity Section -->
+        <div class="section-header">
+          <h2 class="section-title">Aktivitas terakhir</h2>
+          <button type="button" id="btn-see-all-tx" class="section-link">Lihat semua</button>
+        </div>
+
+        <div id="dash-recent-container" class="tx-groups-wrap"></div>
+      </section>
+
+      <!-- ==================== TRANSAKSI VIEW (2.jpeg - 5.jpeg) ==================== -->
+      <section id="view-transactions" class="view-section" aria-label="Transaksi">
+        <div class="segmented-control" role="tablist" aria-label="Periode transaksi">
+          <button type="button" class="segmented-btn is-active" data-tx-period="daily">Harian</button>
+          <button type="button" class="segmented-btn" data-tx-period="weekly">Mingguan</button>
+          <button type="button" class="segmented-btn" data-tx-period="monthly">Bulanan</button>
+          <button type="button" class="segmented-btn" data-tx-period="annual">Tahunan</button>
+        </div>
+
+        <!-- Interactive Calendar / Month / Year Picker Card -->
+        <div class="picker-card">
+          <div class="picker-header">
+            <button type="button" id="tx-picker-prev" class="btn-icon" aria-label="Sebelumnya"></button>
+            <span id="tx-picker-title" class="picker-title"></span>
+            <button type="button" id="tx-picker-next" class="btn-icon" aria-label="Berikutnya"></button>
+          </div>
+          <div id="tx-picker-body"></div>
+          <p id="tx-picker-hint" class="picker-hint"></p>
+        </div>
+
+        <h2 id="tx-period-label" class="period-heading-center"></h2>
+
+        <!-- Period Net Hero Card -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-label">Saldo bersih periode ini</span>
+          </div>
+          <div id="tx-period-net" class="hero-balance tabular-nums">Rp 0</div>
+          <div id="tx-period-delta" class="hero-delta"></div>
+          <div class="hero-metrics">
+            <div class="hero-metric-box">
+              <span class="hero-metric-label">
+                <span class="dot-indicator is-income"></span>
+                <span>Pemasukan</span>
+              </span>
+              <span id="tx-period-income" class="hero-metric-value tabular-nums">Rp 0</span>
+            </div>
+            <div class="hero-metric-box">
+              <span class="hero-metric-label">
+                <span class="dot-indicator is-expense"></span>
+                <span>Pengeluaran</span>
+              </span>
+              <span id="tx-period-expense" class="hero-metric-value tabular-nums">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6-Box Stats Grid (2x3 matching 2.jpeg - 5.jpeg) -->
+        <div class="grid-2-always">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Pemasukan</span>
+            <span id="tx-stat-income" class="kpi-value tabular-nums text-income">Rp 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Pengeluaran</span>
+            <span id="tx-stat-expense" class="kpi-value tabular-nums text-expense">Rp 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pemasukan</span>
+            <span id="tx-stat-inc-count" class="kpi-value tabular-nums">0x</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Rata&sup2; / Pemasukan</span>
+            <span id="tx-stat-avg-inc" class="kpi-value tabular-nums">Rp 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Hari Aktif</span>
+            <span id="tx-stat-active-days" class="kpi-value tabular-nums">0 hari</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Rata&sup2; / Hari</span>
+            <span id="tx-stat-avg-day" class="kpi-value tabular-nums">Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Smart Insight Callout Banner -->
+        <div id="tx-insight-banner" class="insight-banner" hidden></div>
+
+        <!-- Ringkasan Per Dompet -->
+        <div id="tx-wallet-summary-wrap" hidden>
+          <div class="settings-section-label">RINGKASAN PER DOMPET</div>
+          <div id="tx-wallet-summary-card" class="card"></div>
+        </div>
+
+        <!-- Pemasukan Per Sumber & Pengeluaran Per Kategori -->
+        <div class="grid-2">
+          <div id="tx-inc-breakdown-wrap" hidden>
+            <div class="settings-section-label">PEMASUKAN PER SUMBER</div>
+            <div id="tx-inc-breakdown" class="card breakdown-list"></div>
+          </div>
+          <div id="tx-exp-breakdown-wrap" hidden>
+            <div class="settings-section-label">PENGELUARAN PER KATEGORI</div>
+            <div id="tx-exp-breakdown" class="card breakdown-list"></div>
+          </div>
+        </div>
+
+        <!-- Filter & Search -->
+        <div class="card filter-panel">
+          <div class="search-wrap">
+            <span id="icon-search" class="search-icon"></span>
+            <input type="search" id="filter-search" class="form-control search-input" placeholder="Cari catatan, kategori, atau dompet..." autocomplete="off">
+          </div>
+          <div class="filter-row">
+            <select id="filter-type" class="form-control" aria-label="Filter jenis transaksi">
+              <option value="all">Semua Jenis</option>
+              <option value="income">Pemasukan</option>
+              <option value="expense">Pengeluaran</option>
+              <option value="transfer">Transfer</option>
+            </select>
+            <select id="filter-wallet" class="form-control" aria-label="Filter dompet">
+              <option value="all">Semua Dompet</option>
+            </select>
+            <select id="filter-category" class="form-control" aria-label="Filter kategori">
+              <option value="all">Semua Kategori</option>
+            </select>
+            <button type="button" id="btn-reset-filter" class="btn btn-secondary btn-sm" hidden>Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="settings-section-label" id="tx-count-label">SEMUA TRANSAKSI (0)</div>
+        <div id="tx-list-container" class="tx-groups-wrap"></div>
+        <button type="button" id="btn-load-more" class="btn btn-secondary btn-block" hidden>Muat Lebih Banyak</button>
+      </section>
+
+      <!-- ==================== LAPORAN VIEW (6.jpeg) ==================== -->
+      <section id="view-reports" class="view-section" aria-label="Laporan">
+        <!-- Top 2-Column Picker Row -->
+        <div class="grid-2-always">
+          <div class="form-group">
+            <label for="rep-month-select" class="form-label">Bulan laporan</label>
+            <select id="rep-month-select" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="rep-year-select" class="form-label">Tahun rekap</label>
+            <select id="rep-year-select" class="form-control"></select>
+          </div>
+        </div>
+
+        <!-- 4-Column KPI Row -->
+        <div class="grid-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Pemasukan</span>
+            <span id="rep-income" class="kpi-value tabular-nums text-income">Rp 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pengeluaran</span>
+            <span id="rep-expense" class="kpi-value tabular-nums text-expense">Rp 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Saldo bersih</span>
+            <span id="rep-net" class="kpi-value tabular-nums">Rp 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Jumlah transaksi</span>
+            <span id="rep-count" class="kpi-value tabular-nums">0</span>
+          </div>
+        </div>
+
+        <!-- 2-Column Charts Row -->
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Tren harian</h2>
+                <p class="section-subtitle">Pemasukan (hijau) dan pengeluaran (merah) per hari pada bulan terpilih.</p>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="canvas-bar-chart" class="chart-canvas" aria-label="Grafik batang pemasukan dan pengeluaran harian"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pengeluaran per kategori</h2>
+                <p class="section-subtitle">Bagian terbesar dari pengeluaran bulan terpilih.</p>
+              </div>
+            </div>
+            <div class="donut-stack">
+              <div class="donut-wrap">
+                <canvas id="canvas-donut-chart" class="donut-canvas" aria-label="Diagram lingkaran pengeluaran per kategori"></canvas>
+              </div>
+              <div id="donut-legend" class="chart-legend"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Perbandingan Bulan Section -->
+        <div class="section-header">
+          <h2 class="section-title">Perbandingan bulan</h2>
+          <button type="button" id="btn-compare-reset" class="section-link">Bulan ini vs bulan lalu</button>
+        </div>
+
+        <div class="card compare-picker-stack">
+          <div class="form-group">
+            <label for="compare-month-a" class="form-label">Bulan A</label>
+            <select id="compare-month-a" class="form-control"></select>
+          </div>
+          <div class="compare-swap-wrap">
+            <button type="button" id="btn-compare-swap" class="compare-swap-btn" aria-label="Tukar Bulan A dan B" title="Tukar Bulan A dan B"></button>
+          </div>
+          <div class="form-group">
+            <label for="compare-month-b" class="form-label">Bulan B (pembanding)</label>
+            <select id="compare-month-b" class="form-control"></select>
+          </div>
+          <p class="picker-hint">Bulan A dibandingkan terhadap Bulan B. Ganti bulannya sesuka hati, atau ketuk tombol tukar di tengah untuk membalik posisinya.</p>
+        </div>
+
+        <div id="compare-metrics-card" class="card"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Pengeluaran per kategori — A vs B</h2>
+              <p class="section-subtitle">Bilah hijau = Bulan A, bilah kuning = Bulan B.</p>
+            </div>
+          </div>
+          <div id="compare-cat-list"></div>
+        </div>
+
+        <!-- Rekap Tahun YYYY (Horizontal 12-Month Bars) -->
+        <div class="section-header">
+          <h2 id="annual-recap-title" class="section-title">Rekap tahun 2026</h2>
+          <button type="button" id="btn-export-report-csv" class="section-link">Ekspor CSV</button>
+        </div>
+        <div class="card">
+          <div id="annual-recap-bars"></div>
+          <p class="picker-hint" style="margin-top: 10px;">Bilah hijau = pemasukan, merah = pengeluaran, angka = saldo bersih bulan itu.</p>
+        </div>
+      </section>
+
+      <!-- ==================== PENGATURAN VIEW (7.jpeg - 10.jpeg) ==================== -->
+      <section id="view-settings" class="view-section" aria-label="Pengaturan">
+        <div class="segmented-control" role="tablist" aria-label="Submenu Pengaturan">
+          <button type="button" class="segmented-btn is-active" data-settings-tab="general">Umum</button>
+          <button type="button" class="segmented-btn" data-settings-tab="income">Pemasukan</button>
+          <button type="button" class="segmented-btn" data-settings-tab="expense">Pengeluaran</button>
+          <button type="button" class="segmented-btn" data-settings-tab="wallets">Dompet</button>
+        </div>
+
+        <!-- Tab 1: Umum (7.jpeg) -->
+        <div id="settings-panel-general" class="settings-panel is-active">
+          <div>
+            <div class="settings-section-label">TAMPILAN</div>
+            <div class="card settings-group">
+              <span class="form-label">Tema aplikasi</span>
+              <div class="segmented-control" role="radiogroup" aria-label="Pilih tema tampilan">
+                <button type="button" class="segmented-btn" data-theme-choice="system">Otomatis</button>
+                <button type="button" class="segmented-btn" data-theme-choice="light">Terang</button>
+                <button type="button" class="segmented-btn" data-theme-choice="dark">Gelap</button>
+              </div>
+              <p class="picker-hint">Otomatis mengikuti pengaturan tema perangkat.</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="settings-section-label">FONT APLIKASI</div>
+            <div class="card settings-group">
+              <div class="form-group">
+                <label for="setting-font-select" class="form-label">Pilih font</label>
+                <select id="setting-font-select" class="form-control">
+                  <option value="system">Bawaan Aplikasi</option>
+                  <optgroup label="Sans-serif">
+                    <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                    <option value="Inter">Inter</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Nunito">Nunito</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Lato">Lato</option>
+                    <option value="Work Sans">Work Sans</option>
+                    <option value="Outfit">Outfit</option>
+                    <option value="Quicksand">Quicksand</option>
+                    <option value="Space Grotesk">Space Grotesk</option>
+                  </optgroup>
+                  <optgroup label="Serif">
+                    <option value="Fraunces">Fraunces</option>
+                    <option value="Merriweather">Merriweather</option>
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="Source Serif 4">Source Serif 4</option>
+                  </optgroup>
+                  <optgroup label="Monospace">
+                    <option value="JetBrains Mono">JetBrains Mono</option>
+                    <option value="Space Mono">Space Mono</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="font-preview-box">
+                <div class="section-subtitle" style="margin-bottom: 4px;">Pratinjau</div>
+                <div class="tabular-nums">Catatan Keuangan — Rp1.234.567 · AaBbCc 0123456789</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="settings-section-label">LAPORAN</div>
+            <div class="stacked-list-card">
+              <button type="button" id="btn-dl-month-csv" class="stacked-action-row">
+                <span class="stacked-action-icon" id="icon-set-month"></span>
+                <span><strong>Unduh Laporan Bulanan (CSV)</strong></span>
+              </button>
+              <button type="button" id="btn-dl-year-csv" class="stacked-action-row">
+                <span class="stacked-action-icon" id="icon-set-year"></span>
+                <span><strong>Unduh Rekap Tahunan (CSV)</strong></span>
+              </button>
+              <button type="button" id="btn-print-pdf" class="stacked-action-row">
+                <span class="stacked-action-icon" id="icon-set-pdf"></span>
+                <span><strong>Cetak / Simpan Laporan (PDF)</strong></span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="settings-section-label">BACKUP &amp; DATA</div>
+            <div class="card settings-group" style="margin-bottom: 10px;">
+              <div class="form-group">
+                <label for="setting-backup-freq" class="form-label">Frekuensi backup otomatis</label>
+                <select id="setting-backup-freq" class="form-control">
+                  <option value="off">Nonaktif</option>
+                  <option value="daily">Harian — setiap hari pertama dibuka</option>
+                  <option value="weekly">Mingguan</option>
+                  <option value="monthly">Bulanan</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Direktori Backup Lokal</div>
+                  <div id="backup-folder-status" class="setting-desc">Belum dipilih (menggunakan unduhan browser).</div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" id="btn-pick-folder" class="btn btn-secondary btn-sm">Pilih Folder</button>
+                  <button type="button" id="btn-clear-folder" class="btn btn-ghost btn-sm" hidden>Hapus</button>
+                </div>
+              </div>
+              <p id="backup-last-status" class="picker-hint">Snapshot cadangan terakhir: belum pernah dibuat.</p>
+              <button type="button" id="btn-create-snapshot" class="btn btn-secondary btn-block">Buat snapshot cadangan sekarang</button>
+              <div id="snapshot-list" class="snapshot-list"></div>
+            </div>
+
+            <div class="stacked-list-card">
+              <button type="button" id="btn-export-json" class="stacked-action-row">
+                <span class="stacked-action-icon" id="icon-set-exp-json"></span>
+                <span>
+                  <div class="setting-title">Ekspor backup (JSON)</div>
+                  <div class="setting-desc">Simpan semua transaksi, dompet &amp; kategori sebagai berkas cadangan</div>
+                </span>
+              </button>
+              <button type="button" id="btn-export-all-csv" class="stacked-action-row">
+                <span class="stacked-action-icon" id="icon-set-exp-csv"></span>
+                <span>
+                  <div class="setting-title">Ekspor laporan (CSV)</div>
+                  <div class="setting-desc">Bisa dibuka di Excel atau Google Sheets</div>
+                </span>
+              </button>
+              <button type="button" id="btn-import-json" class="stacked-action-row">
+                <span class="stacked-action-icon" id="icon-set-imp-json"></span>
+                <span>
+                  <div class="setting-title">Impor / pulihkan data</div>
+                  <div class="setting-desc">Unggah berkas JSON cadangan dengan validasi skema bawaan</div>
+                </span>
+              </button>
+            </div>
+            <input type="file" id="input-import-file" accept=".json,application/json" hidden>
+          </div>
+
+          <div>
+            <div class="settings-section-label">ZONA BERBAHAYA</div>
+            <div class="stacked-list-card danger-card">
+              <button type="button" id="btn-open-reset-modal" class="stacked-action-row">
+                <span class="stacked-action-icon" style="color: var(--color-expense);" id="icon-set-trash"></span>
+                <span>
+                  <div class="setting-title" style="color: var(--color-expense);">Hapus semua data</div>
+                  <div class="setting-desc">Menghapus seluruh transaksi, dompet &amp; kategori kustom secara permanen</div>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Pemasukan (8.jpeg) -->
+        <div id="settings-panel-income" class="settings-panel">
+          <div class="settings-section-label">KATEGORI PEMASUKAN</div>
+          <div id="settings-income-list" class="stacked-list-card"></div>
+          <button type="button" id="btn-add-income-cat" class="btn btn-secondary btn-block">+ Tambah kategori pemasukan</button>
+          <p class="picker-hint">Ketuk "Ubah" untuk mengubah nama, ikon, atau warna kategori. Pakai tombol &uarr; &darr; di kanan untuk memindahkan urutan — langsung berlaku saat mencatat pemasukan.</p>
+        </div>
+
+        <!-- Tab 3: Pengeluaran (9.jpeg) -->
+        <div id="settings-panel-expense" class="settings-panel">
+          <div class="settings-section-label">KATEGORI PENGELUARAN</div>
+          <div id="settings-expense-list" class="stacked-list-card"></div>
+          <button type="button" id="btn-add-expense-cat" class="btn btn-secondary btn-block">+ Tambah kategori pengeluaran</button>
+          <p class="picker-hint">Ketuk "Ubah" untuk mengubah nama, ikon, atau warna kategori. Pakai tombol &uarr; &darr; di kanan untuk memindahkan urutan — langsung berlaku saat mencatat pengeluaran.</p>
+        </div>
+
+        <!-- Tab 4: Dompet (10.jpeg) -->
+        <div id="settings-panel-wallets" class="settings-panel">
+          <div class="settings-section-label">DOMPET / REKENING</div>
+          <div id="settings-wallet-list" class="stacked-list-card"></div>
+          <button type="button" id="btn-open-wallet-modal" class="btn btn-secondary btn-block">+ Tambah dompet baru</button>
+          <button type="button" id="btn-settings-transfer" class="btn btn-secondary btn-block">&#8644; Pindah saldo antar dompet</button>
+          <p class="picker-hint">Dompet dipakai untuk memisahkan saldo Tunai, Bank, dan E-Wallet. Pakai tombol &uarr; &darr; di kanan setiap dompet untuk mengatur urutannya di Dashboard.</p>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        &copy;
+        <script>
+          document.write(new Date().getFullYear());
+        </script>
+        - Dibuat dengan niat baik dan secangkir kopi oleh
+        <a href="https://www.instagram.com/cecep.maulana_/" target="_blank" rel="noopener noreferrer" style="color: var(--yellow);">Cecep Maulanaツ</a>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION (5 SLOTS + CENTER FAB) ==================== -->
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item is-active" data-view="dashboard" aria-current="page">
+        <span data-nav-icon="home"></span>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="nav-item" data-view="transactions">
+        <span data-nav-icon="list"></span>
+        <span>Transaksi</span>
+      </button>
+      <div class="nav-fab-slot">
+        <button type="button" id="btn-fab-add" class="nav-fab-btn" aria-label="Tambah transaksi" title="Tambah transaksi"></button>
+      </div>
+      <button type="button" class="nav-item" data-view="reports">
+        <span data-nav-icon="chart"></span>
+        <span>Laporan</span>
+      </button>
+      <button type="button" class="nav-item" data-view="settings">
+        <span data-nav-icon="settings"></span>
+        <span>Pengaturan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: SCAN STRUK OCR ==================== -->
+  <div id="modal-ocr" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocr-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="ocr-modal-title" class="modal-title">Scan Struk (OCR)</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-ocr" aria-label="Tutup"></button>
+      </div>
+      <p class="section-subtitle">
+        Foto struk belanja langsung menggunakan kamera HP atau unggah gambar dari galeri. Total, tanggal, dan kategori akan dibaca otomatis.
+      </p>
+
+      <div class="grid-2-always">
+        <button type="button" id="btn-ocr-camera" class="btn btn-primary">
+          <span id="icon-ocr-camera"></span>
+          <span>Foto Kamera</span>
+        </button>
+        <button type="button" id="btn-ocr-upload" class="btn btn-secondary">
+          <span id="icon-ocr-upload"></span>
+          <span>Upload Gambar</span>
+        </button>
+      </div>
+      <input type="file" id="input-ocr-camera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="input-ocr-upload" accept="image/*" hidden>
+
+      <div id="ocr-preview-wrap" class="ocr-preview-wrap" hidden>
+        <img id="ocr-preview-img" class="ocr-preview-img" alt="Pratinjau struk belanja">
+      </div>
+
+      <div id="ocr-progress-wrap" class="ocr-progress-wrap" hidden>
+        <span id="ocr-progress-text" class="section-subtitle">Memproses gambar...</span>
+        <div class="ocr-progress-track">
+          <div id="ocr-progress-bar" class="ocr-progress-bar"></div>
+        </div>
+      </div>
+
+      <div id="ocr-result-card" class="ocr-result-card" hidden>
+        <div class="ocr-result-row">
+          <span class="section-subtitle">Total terbaca</span>
+          <strong id="ocr-res-amount" class="tabular-nums text-expense">Rp 0</strong>
+        </div>
+        <div class="ocr-result-row">
+          <span class="section-subtitle">Merchant / Catatan</span>
+          <strong id="ocr-res-note">-</strong>
+        </div>
+        <div class="ocr-result-row">
+          <span class="section-subtitle">Tanggal</span>
+          <strong id="ocr-res-date">-</strong>
+        </div>
+        <div class="ocr-result-row">
+          <span class="section-subtitle">Kategori disarankan</span>
+          <strong id="ocr-res-cat">-</strong>
+        </div>
+        <details class="ocr-raw-details">
+          <summary>Lihat teks mentah OCR</summary>
+          <pre id="ocr-res-raw"></pre>
+        </details>
+      </div>
+
+      <div class="modal-footer-stack">
+        <button type="button" id="btn-ocr-apply" class="btn btn-primary btn-block" hidden>Gunakan ke Transaksi</button>
+        <button type="button" class="btn btn-secondary btn-block" data-close-modal="modal-ocr">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH / EDIT TRANSAKSI ==================== -->
+  <div id="modal-transaction" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="tx-modal-title" class="modal-title">Tambah transaksi</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-transaction" aria-label="Tutup"></button>
+      </div>
+      <form id="form-transaction" class="settings-group">
+        <input type="hidden" id="tx-id">
+        <div class="segmented-control">
+          <button type="button" class="segmented-btn type-expense is-active" data-tx-type="expense">Pengeluaran</button>
+          <button type="button" class="segmented-btn type-income" data-tx-type="income">Pemasukan</button>
+        </div>
+
+        <button type="button" id="btn-tx-scan-shortcut" class="btn btn-secondary btn-block btn-sm">
+          <span id="icon-tx-scan"></span>
+          <span>Scan struk untuk isi otomatis</span>
+        </button>
+
+        <div class="form-group">
+          <label for="tx-amount" class="form-label">Jumlah (Rp)</label>
+          <div class="amount-input-wrap">
+            <span class="amount-prefix">Rp</span>
+            <input type="text" id="tx-amount" class="form-control amount-input" inputmode="numeric" placeholder="0" required autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tx-wallet" class="form-label">Dompet</label>
+          <select id="tx-wallet" class="form-control" required></select>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Kategori</span>
+          <div id="tx-category-chips" class="cat-chips-grid" role="radiogroup" aria-label="Pilih kategori"></div>
+          <input type="hidden" id="tx-category" required>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="tx-date" class="form-label">Tanggal</label>
+            <input type="date" id="tx-date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="tx-time" class="form-label">Waktu</label>
+            <input type="time" id="tx-time" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tx-note" class="form-label">Catatan (opsional)</label>
+          <input type="text" id="tx-note" class="form-control" maxlength="160" placeholder="Contoh: Makan siang, gaji bulanan...">
+        </div>
+
+        <div class="modal-footer-stack">
+          <button type="submit" id="btn-submit-tx" class="btn btn-primary btn-block">Simpan transaksi</button>
+          <button type="button" class="btn btn-secondary btn-block" data-close-modal="modal-transaction">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PINDAH SALDO (TRANSFER) ==================== -->
+  <div id="modal-transfer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="transfer-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="transfer-modal-title" class="modal-title">Pindah saldo antar dompet</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-transfer" aria-label="Tutup"></button>
+      </div>
+      <form id="form-transfer" class="settings-group">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="transfer-from" class="form-label">Dari dompet</label>
+            <select id="transfer-from" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="transfer-to" class="form-label">Ke dompet</label>
+            <select id="transfer-to" class="form-control" required></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="transfer-amount" class="form-label">Jumlah (Rp)</label>
+          <div class="amount-input-wrap">
+            <span class="amount-prefix">Rp</span>
+            <input type="text" id="transfer-amount" class="form-control amount-input" inputmode="numeric" placeholder="0" required autocomplete="off">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="transfer-date" class="form-label">Tanggal</label>
+            <input type="date" id="transfer-date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="transfer-time" class="form-label">Waktu</label>
+            <input type="time" id="transfer-time" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="transfer-note" class="form-label">Catatan (opsional)</label>
+          <input type="text" id="transfer-note" class="form-control" maxlength="160" placeholder="Contoh: Top-up e-wallet dari bank">
+        </div>
+        <div class="modal-footer-stack">
+          <button type="submit" class="btn btn-primary btn-block">Simpan transfer</button>
+          <button type="button" class="btn btn-secondary btn-block" data-close-modal="modal-transfer">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH DOMPET ==================== -->
+  <div id="modal-wallet" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wallet-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="wallet-modal-title" class="modal-title">Tambah dompet baru</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-wallet" aria-label="Tutup"></button>
+      </div>
+      <form id="form-wallet" class="settings-group">
+        <input type="hidden" id="wallet-id">
+        <div class="form-group">
+          <label for="wallet-name" class="form-label">Nama Dompet</label>
+          <input type="text" id="wallet-name" class="form-control" maxlength="28" placeholder="Contoh: BCA, GoPay, Dompet Saku" required>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="wallet-kind" class="form-label">Jenis</label>
+            <select id="wallet-kind" class="form-control">
+              <option value="Tunai">Tunai</option>
+              <option value="Bank">Bank</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="wallet-initial" class="form-label">Saldo Awal (Rp)</label>
+            <input type="text" id="wallet-initial" class="form-control" inputmode="numeric" placeholder="0" autocomplete="off">
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">Pilih Ikon SVG</span>
+          <div id="wallet-icon-picker" class="picker-grid"></div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">Pilih Warna</span>
+          <div id="wallet-color-picker" class="picker-grid"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-wallet-modal" class="btn btn-danger btn-sm" hidden style="margin-right: auto;">Hapus</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-wallet">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Dompet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM CATEGORY ==================== -->
+  <div id="modal-category" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="cat-modal-title" class="modal-title">Tambah kategori kustom</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-category" aria-label="Tutup"></button>
+      </div>
+      <form id="form-category" class="settings-group">
+        <input type="hidden" id="cat-id">
+        <div class="form-group">
+          <label for="cat-name" class="form-label">Nama Kategori</label>
+          <input type="text" id="cat-name" class="form-control" maxlength="32" placeholder="Contoh: Kopi, Investasi Saham" required>
+        </div>
+        <div class="form-group">
+          <label for="cat-type" class="form-label">Jenis</label>
+          <select id="cat-type" class="form-control">
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <span class="form-label">Pilih Ikon SVG</span>
+          <div id="cat-icon-picker" class="picker-grid"></div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">Pilih Warna Tag</span>
+          <div id="cat-color-picker" class="picker-grid"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-cat-modal" class="btn btn-danger btn-sm" hidden style="margin-right: auto;">Hapus</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-category">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Kategori</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DOUBLE CONFIRM RESET ==================== -->
+  <div id="modal-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="reset-modal-title" class="modal-title" style="color: var(--color-expense);">Konfirmasi Reset Semua Data</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-reset" aria-label="Tutup"></button>
+      </div>
+      <p class="section-subtitle">
+        Tindakan ini akan menghapus seluruh transaksi, kategori kustom, dan cadangan snapshot dari IndexedDB secara permanen.
+      </p>
+      <div class="form-group">
+        <label for="reset-confirm-input" class="form-label">Ketik <strong>HAPUS SEMUA</strong> untuk mengonfirmasi:</label>
+        <input type="text" id="reset-confirm-input" class="form-control" placeholder="HAPUS SEMUA" autocomplete="off">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-reset">Batal</button>
+        <button type="button" id="btn-confirm-reset" class="btn btn-danger" disabled>Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KONFIRMASI HAPUS ==================== -->
+  <div id="modal-confirm" class="modal-backdrop" style="z-index: 250;" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title" style="color: var(--color-expense);">Konfirmasi Hapus</h2>
+        <button type="button" class="btn-icon" id="btn-confirm-close" aria-label="Tutup"></button>
+      </div>
+      <p id="confirm-modal-message" class="section-subtitle" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5;"></p>
+      <div class="modal-footer">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-secondary">Batal</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn-danger">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
