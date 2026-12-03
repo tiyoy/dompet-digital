@@ -104,6 +104,32 @@ const initYear = nowInit.getFullYear();
 const initMonth = nowInit.getMonth();
 const prevMonthDate = new Date(initYear, initMonth - 1, 1);
 
+function getMondayOfWeek(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const day = dt.getDay();
+  const diff = (day === 0 ? -6 : 1) - day;
+  dt.setDate(dt.getDate() + diff);
+  return dt;
+}
+
+function addDaysIso(isoDate, deltaDays) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + deltaDays);
+  return toLocalDateInput(dt);
+}
+
+function daysDiffInclusive(startIso, endIso) {
+  const [sy, sm, sd] = startIso.split('-').map(Number);
+  const [ey, em, ed] = endIso.split('-').map(Number);
+  const sUtc = Date.UTC(sy, sm - 1, sd);
+  const eUtc = Date.UTC(ey, em - 1, ed);
+  return Math.max(1, Math.round((eUtc - sUtc) / 86400000) + 1);
+}
+
+const initTodayIso = toLocalDateInput(nowInit);
+const initWeekMonIso = toLocalDateInput(getMondayOfWeek(initTodayIso));
+
 const state = {
   activeView: 'dashboard',
   theme: 'system',
@@ -118,10 +144,14 @@ const state = {
   txPeriodMode: 'daily', // 'daily' | 'weekly' | 'monthly' | 'annual'
   txCalYear: initYear,
   txCalMonth: initMonth,
-  txRangeStart: toLocalDateInput(nowInit),
+  txRangeStart: initTodayIso,
   txRangeEnd: null,
-  txSelectedMonth: `${initYear}-${String(initMonth + 1).padStart(2, '0')}`,
-  txSelectedYear: initYear,
+  txWeekRangeStart: initWeekMonIso,
+  txWeekRangeEnd: null,
+  txMonthRangeStart: `${initYear}-${String(initMonth + 1).padStart(2, '0')}`,
+  txMonthRangeEnd: null,
+  txYearRangeStart: initYear,
+  txYearRangeEnd: null,
   txYearPageStart: Math.floor(initYear / 9) * 9 - 2,
   filters: {
     search: '',
@@ -589,73 +619,85 @@ function renderDashboardWalletsGrid() {
 
 /* ==================== Transaksi View (2.jpeg - 5.jpeg) ==================== */
 
-function getMondayOfWeek(isoDate) {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  const day = dt.getDay();
-  const diff = (day === 0 ? -6 : 1) - day;
-  dt.setDate(dt.getDate() + diff);
-  return dt;
-}
-
 function getTxPeriodInfo() {
   if (state.txPeriodMode === 'daily') {
     const start = state.txRangeStart;
     const end = state.txRangeEnd && state.txRangeEnd >= start ? state.txRangeEnd : start;
-    const [sy, sm, sd] = start.split('-').map(Number);
-    const prevD = new Date(sy, sm - 1, sd - 1);
-    const prevIso = toLocalDateInput(prevD);
+    const numDays = daysDiffInclusive(start, end);
+    const prevEnd = addDaysIso(start, -1);
+    const prevStart = addDaysIso(start, -numDays);
     const label = start === end ? formatDateID(start) : `${formatDateID(start)} – ${formatDateID(end)}`;
-    return { start, end, prevStart: prevIso, prevEnd: prevIso, prevUnit: 'kemarin', label };
+    return {
+      start,
+      end,
+      prevStart,
+      prevEnd,
+      prevUnit: start === end ? 'kemarin' : 'periode lalu',
+      label
+    };
   }
 
   if (state.txPeriodMode === 'weekly') {
-    const mon = getMondayOfWeek(state.txRangeStart);
-    const sun = new Date(mon);
-    sun.setDate(mon.getDate() + 6);
-    const prevMon = new Date(mon);
-    prevMon.setDate(mon.getDate() - 7);
-    const prevSun = new Date(prevMon);
-    prevSun.setDate(prevMon.getDate() + 6);
-    const label = `${mon.getDate()} ${MONTH_SHORT_ID[mon.getMonth()]} – ${sun.getDate()} ${MONTH_SHORT_ID[sun.getMonth()]} ${sun.getFullYear()}`;
+    const startMon = state.txWeekRangeStart;
+    const endMon = state.txWeekRangeEnd && state.txWeekRangeEnd >= startMon ? state.txWeekRangeEnd : startMon;
+    const start = startMon;
+    const end = addDaysIso(endMon, 6);
+    const numDays = daysDiffInclusive(start, end);
+    const prevEnd = addDaysIso(start, -1);
+    const prevStart = addDaysIso(start, -numDays);
+
+    const [sy, sm, sd] = start.split('-').map(Number);
+    const [ey, em, ed] = end.split('-').map(Number);
+    const sYearPart = sy !== ey ? ` ${sy}` : '';
+    const label = `${sd} ${MONTH_SHORT_ID[sm - 1]}${sYearPart} – ${ed} ${MONTH_SHORT_ID[em - 1]} ${ey}`;
+
     return {
-      start: toLocalDateInput(mon),
-      end: toLocalDateInput(sun),
-      prevStart: toLocalDateInput(prevMon),
-      prevEnd: toLocalDateInput(prevSun),
-      prevUnit: 'minggu lalu',
+      start,
+      end,
+      prevStart,
+      prevEnd,
+      prevUnit: startMon === endMon ? 'minggu lalu' : 'periode lalu',
       label
     };
   }
 
   if (state.txPeriodMode === 'annual') {
-    const y = state.txSelectedYear;
+    const startY = state.txYearRangeStart;
+    const endY = state.txYearRangeEnd && state.txYearRangeEnd >= startY ? state.txYearRangeEnd : startY;
+    const span = endY - startY + 1;
     return {
-      start: `${y}-01-01`,
-      end: `${y}-12-31`,
-      prevStart: `${y - 1}-01-01`,
-      prevEnd: `${y - 1}-12-31`,
-      prevUnit: 'tahun lalu',
-      label: `Tahun ${y}`
+      start: `${startY}-01-01`,
+      end: `${endY}-12-31`,
+      prevStart: `${startY - span}-01-01`,
+      prevEnd: `${startY - 1}-12-31`,
+      prevUnit: startY === endY ? 'tahun lalu' : 'periode lalu',
+      label: startY === endY ? `Tahun ${startY}` : `Tahun ${startY} – ${endY}`
     };
   }
 
   // Monthly
-  const [y, m] = state.txSelectedMonth.split('-').map(Number);
-  const lastDay = new Date(y, m, 0).getDate();
-  const prevDt = new Date(y, m - 2, 1);
-  const py = prevDt.getFullYear();
-  const pm = prevDt.getMonth() + 1;
-  const pLast = new Date(py, pm, 0).getDate();
-  const mStr = String(m).padStart(2, '0');
-  const pmStr = String(pm).padStart(2, '0');
+  const startKey = state.txMonthRangeStart;
+  const endKey = state.txMonthRangeEnd && state.txMonthRangeEnd >= startKey ? state.txMonthRangeEnd : startKey;
+  const [sy, sm] = startKey.split('-').map(Number);
+  const [ey, em] = endKey.split('-').map(Number);
+  const lastDay = new Date(ey, em, 0).getDate();
+
+  const monthCount = (ey - sy) * 12 + (em - sm) + 1;
+  const prevStartDt = new Date(sy, sm - 1 - monthCount, 1);
+  const prevEndDt = new Date(sy, sm - 1, 0);
+
+  const label =
+    startKey === endKey
+      ? formatMonthYearID(sy, sm - 1)
+      : `${formatMonthYearID(sy, sm - 1)} – ${formatMonthYearID(ey, em - 1)}`;
+
   return {
-    start: `${y}-${mStr}-01`,
-    end: `${y}-${mStr}-${String(lastDay).padStart(2, '0')}`,
-    prevStart: `${py}-${pmStr}-01`,
-    prevEnd: `${py}-${pmStr}-${String(pLast).padStart(2, '0')}`,
-    prevUnit: 'bulan lalu',
-    label: formatMonthYearID(y, m - 1)
+    start: `${startKey}-01`,
+    end: `${endKey}-${String(lastDay).padStart(2, '0')}`,
+    prevStart: toLocalDateInput(prevStartDt),
+    prevEnd: toLocalDateInput(prevEndDt),
+    prevUnit: startKey === endKey ? 'bulan lalu' : 'periode lalu',
+    label
   };
 }
 
@@ -669,7 +711,7 @@ function renderTxPeriodPicker(txDatesSet) {
     hintEl.textContent =
       state.txPeriodMode === 'daily'
         ? 'Ketuk tanggal awal lalu tanggal akhir untuk memilih rentang beberapa hari; ketukan berikutnya memulai rentang baru.'
-        : 'Ketuk tanggal untuk memilih minggunya (Senin–Minggu).';
+        : 'Ketuk tanggal untuk memilih minggunya (Senin–Minggu). Ketuk minggu awal lalu minggu akhir untuk memilih rentang beberapa minggu; ketukan berikutnya memulai rentang baru.';
 
     const firstDay = new Date(state.txCalYear, state.txCalMonth, 1);
     const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
@@ -688,9 +730,9 @@ function renderTxPeriodPicker(txDatesSet) {
 
       let cls = 'cal-day';
       if (isOutside) cls += ' is-outside';
-      if (iso === state.txRangeStart || (state.txRangeEnd && iso === state.txRangeEnd)) {
+      if (iso === period.start || iso === period.end) {
         cls += ' is-selected';
-      } else if (iso >= period.start && iso <= period.end) {
+      } else if (iso > period.start && iso < period.end) {
         cls += ' is-in-range';
       }
 
@@ -706,13 +748,17 @@ function renderTxPeriodPicker(txDatesSet) {
   }
 
   if (state.txPeriodMode === 'monthly') {
+    const startKey = state.txMonthRangeStart;
+    const endKey = state.txMonthRangeEnd && state.txMonthRangeEnd >= startKey ? state.txMonthRangeEnd : startKey;
     titleEl.textContent = String(state.txCalYear);
-    hintEl.textContent = 'Ketuk bulan untuk menampilkan rincian transaksi pada bulan tersebut.';
+    hintEl.textContent = 'Ketuk bulan awal lalu bulan akhir untuk memilih rentang beberapa bulan; ketukan berikutnya memulai rentang baru.';
     let html = '<div class="grid-picker-3">';
     for (let m = 0; m < 12; m++) {
       const key = `${state.txCalYear}-${String(m + 1).padStart(2, '0')}`;
-      const active = key === state.txSelectedMonth;
-      html += `<button type="button" class="grid-picker-btn${active ? ' is-active' : ''}" data-pick-month="${key}">${MONTH_SHORT_ID[m]}</button>`;
+      let cls = 'grid-picker-btn';
+      if (key === startKey || key === endKey) cls += ' is-active';
+      else if (key > startKey && key < endKey) cls += ' is-in-range';
+      html += `<button type="button" class="${cls}" data-pick-month="${key}">${MONTH_SHORT_ID[m]}</button>`;
     }
     html += '</div>';
     bodyEl.innerHTML = html;
@@ -721,12 +767,16 @@ function renderTxPeriodPicker(txDatesSet) {
 
   // Annual (3x3 year grid)
   const startY = state.txYearPageStart;
+  const selStartY = state.txYearRangeStart;
+  const selEndY = state.txYearRangeEnd && state.txYearRangeEnd >= selStartY ? state.txYearRangeEnd : selStartY;
   titleEl.textContent = `${startY} – ${startY + 8}`;
-  hintEl.textContent = 'Ketuk tahun untuk menampilkan seluruh transaksi tahunan.';
+  hintEl.textContent = 'Ketuk tahun awal lalu tahun akhir untuk memilih rentang beberapa tahun; ketukan berikutnya memulai rentang baru.';
   let html = '<div class="grid-picker-3">';
   for (let y = startY; y < startY + 9; y++) {
-    const active = y === state.txSelectedYear;
-    html += `<button type="button" class="grid-picker-btn${active ? ' is-active' : ''}" data-pick-year="${y}">${y}</button>`;
+    let cls = 'grid-picker-btn';
+    if (y === selStartY || y === selEndY) cls += ' is-active';
+    else if (y > selStartY && y < selEndY) cls += ' is-in-range';
+    html += `<button type="button" class="${cls}" data-pick-year="${y}">${y}</button>`;
   }
   html += '</div>';
   bodyEl.innerHTML = html;
@@ -1625,8 +1675,13 @@ export function bindUIEvents() {
     if (dateBtn) {
       const iso = dateBtn.dataset.pickDate;
       if (state.txPeriodMode === 'weekly') {
-        state.txRangeStart = iso;
-        state.txRangeEnd = null;
+        const pickedMon = toLocalDateInput(getMondayOfWeek(iso));
+        if (!state.txWeekRangeEnd && pickedMon > state.txWeekRangeStart) {
+          state.txWeekRangeEnd = pickedMon;
+        } else {
+          state.txWeekRangeStart = pickedMon;
+          state.txWeekRangeEnd = null;
+        }
       } else {
         if (!state.txRangeEnd && iso > state.txRangeStart) {
           state.txRangeEnd = iso;
@@ -1641,14 +1696,26 @@ export function bindUIEvents() {
 
     const monthBtn = e.target.closest('[data-pick-month]');
     if (monthBtn) {
-      state.txSelectedMonth = monthBtn.dataset.pickMonth;
+      const pickedMonth = monthBtn.dataset.pickMonth;
+      if (!state.txMonthRangeEnd && pickedMonth > state.txMonthRangeStart) {
+        state.txMonthRangeEnd = pickedMonth;
+      } else {
+        state.txMonthRangeStart = pickedMonth;
+        state.txMonthRangeEnd = null;
+      }
       renderTransactionsView();
       return;
     }
 
     const yearBtn = e.target.closest('[data-pick-year]');
     if (yearBtn) {
-      state.txSelectedYear = Number(yearBtn.dataset.pickYear);
+      const pickedYear = Number(yearBtn.dataset.pickYear);
+      if (!state.txYearRangeEnd && pickedYear > state.txYearRangeStart) {
+        state.txYearRangeEnd = pickedYear;
+      } else {
+        state.txYearRangeStart = pickedYear;
+        state.txYearRangeEnd = null;
+      }
       renderTransactionsView();
     }
   });

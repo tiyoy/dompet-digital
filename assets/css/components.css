@@ -1284,6 +1284,11 @@
   border-color: var(--border-strong);
 }
 
+.grid-picker-btn.is-in-range {
+  background-color: var(--bg-nav-active);
+  color: var(--color-primary);
+}
+
 .grid-picker-btn.is-active {
   background-color: var(--bg-nav-active);
   border-color: var(--color-primary);
