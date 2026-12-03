@@ -31,30 +31,71 @@ function registerServiceWorker() {
 }
 
 function setupInstallPrompt() {
-  const installBtn = document.getElementById('btn-install-pwa');
-  if (!installBtn) return;
+  const sidebarInstallBtn = document.getElementById('btn-install-pwa');
+  const statusEl = document.getElementById('pwa-install-status');
+  const triggers = document.querySelectorAll('[data-install-trigger]');
+
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  const updateInstallUI = () => {
+    const installed = isStandalone();
+    if (installed) {
+      if (sidebarInstallBtn) sidebarInstallBtn.hidden = true;
+      if (statusEl) statusEl.textContent = 'Aplikasi sudah terinstal dan berjalan dalam mode mandiri (Standalone PWA).';
+      triggers.forEach((btn) => {
+        btn.disabled = true;
+        const label = btn.querySelector('span:last-child');
+        if (label) label.textContent = 'Terinstal';
+      });
+    }
+  };
+
+  const handleInstallClick = async () => {
+    if (isStandalone()) {
+      showToast('Aplikasi sudah terinstal di perangkat ini.', 'success');
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (sidebarInstallBtn) sidebarInstallBtn.hidden = true;
+      if (outcome === 'accepted') {
+        showToast('Aplikasi berhasil diinstal.', 'success');
+      }
+      return;
+    }
+
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    if (isIOS) {
+      showToast('Di Safari iOS: ketuk tombol Bagikan (Share), lalu pilih "Tambah ke Layar Utama".');
+    } else {
+      showToast('Ketuk menu browser (⋮) lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama".');
+    }
+  };
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    installBtn.hidden = false;
+    if (sidebarInstallBtn) sidebarInstallBtn.hidden = false;
   });
 
-  installBtn.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    const { outcome } = await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    installBtn.hidden = true;
-    if (outcome === 'accepted') {
-      showToast('Aplikasi berhasil diinstal.', 'success');
-    }
-  });
+  if (sidebarInstallBtn) {
+    sidebarInstallBtn.addEventListener('click', handleInstallClick);
+  }
+  triggers.forEach((btn) => btn.addEventListener('click', handleInstallClick));
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
-    installBtn.hidden = true;
+    if (sidebarInstallBtn) sidebarInstallBtn.hidden = true;
+    if (statusEl) statusEl.textContent = 'Aplikasi sudah terinstal di perangkat Anda.';
+    showToast('Aplikasi berhasil diinstal.', 'success');
   });
+
+  updateInstallUI();
 }
 
 async function bootstrap() {

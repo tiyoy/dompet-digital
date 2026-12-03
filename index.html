@@ -117,9 +117,9 @@
         <!-- Dompet Saya Section (Reference Match) -->
         <div class="section-header">
           <h2 class="section-title">Dompet saya</h2>
-          <button type="button" id="btn-dash-transfer" class="section-link">
-            <span id="icon-dash-transfer"></span>
-            <span>Pindah saldo</span>
+          <button type="button" id="btn-dash-install" class="section-link" data-install-trigger>
+            <span id="icon-dash-install"></span>
+            <span>Install App</span>
           </button>
         </div>
 
@@ -479,6 +479,22 @@
               <div class="font-preview-box">
                 <div class="section-subtitle" style="margin-bottom: 4px;">Pratinjau</div>
                 <div class="tabular-nums">Catatan Keuangan — Rp1.234.567 · AaBbCc 0123456789</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="settings-section-label">APLIKASI (PWA)</div>
+            <div class="card settings-group">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-title">Install App ke Perangkat</div>
+                  <div id="pwa-install-status" class="setting-desc">Pasang Catatan Keuangan di layar utama HP atau desktop untuk akses cepat &amp; mode offline penuh.</div>
+                </div>
+                <button type="button" id="btn-settings-install" class="btn btn-primary btn-sm" data-install-trigger>
+                  <span id="icon-settings-install"></span>
+                  <span>Install App</span>
+                </button>
               </div>
             </div>
           </div>

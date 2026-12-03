@@ -3,7 +3,7 @@
  * Uses Network-First (updating cache) when online, falling back seamlessly to Cache when offline.
  */
 
-const CACHE_NAME = 'dompet-digital-v11';
+const CACHE_NAME = 'dompet-digital-v12';
 
 const STATIC_ASSETS = [
   './',

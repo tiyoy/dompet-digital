@@ -245,7 +245,8 @@ function hydrateStaticIcons() {
   $('icon-sidebar-plus').innerHTML = getIconSvg('plus', 18);
   $('icon-sidebar-transfer').innerHTML = getIconSvg('swap', 17);
   $('icon-sidebar-scan').innerHTML = getIconSvg('camera', 17);
-  $('icon-dash-transfer').innerHTML = getIconSvg('swap', 15);
+  $('icon-dash-install').innerHTML = getIconSvg('download', 15);
+  $('icon-settings-install').innerHTML = getIconSvg('download', 16);
   $('icon-qa-scan').innerHTML = getIconSvg('scan', 19);
   $('icon-qa-transfer').innerHTML = getIconSvg('swap', 19);
   $('icon-qa-wallet').innerHTML = getIconSvg('plus', 19);
@@ -1522,7 +1523,6 @@ export function bindUIEvents() {
   $('btn-sidebar-add').addEventListener('click', () => openAddTransactionModal());
   $('btn-sidebar-transfer').addEventListener('click', openTransferModal);
   $('btn-sidebar-scan').addEventListener('click', openOcrModal);
-  $('btn-dash-transfer').addEventListener('click', openTransferModal);
   $('btn-settings-transfer').addEventListener('click', openTransferModal);
   $('btn-sidebar-theme').addEventListener('click', () => {
     const isDark =
