@@ -2,7 +2,7 @@
 
 Aplikasi Web **Progressive Web App (PWA)** pengelolaan keuangan pribadi harian, bulanan, dan tahunan yang ringan, cepat, *offline-first*, dan 100% *client-side* tanpa ketergantungan framework frontend.
 
-**Live Demo:** [http://tiyoy.github.io/dompet-digital](http://tiyoy.github.io/dompet-digital)
+**Live Demo:** [https://dompet-tiyoy.vercel.app/](https://dompet-tiyoy.vercel.app/)
 
 ---
 
