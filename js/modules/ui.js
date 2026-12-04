@@ -403,7 +403,6 @@ export function switchView(viewName, { updateUrl = true } = {}) {
 
   try {
     sessionStorage.setItem('dompet_active_view', viewName);
-    localStorage.setItem('dompet_active_view', viewName);
   } catch {
     // Ignore storage quota errors
   }
@@ -432,10 +431,13 @@ export function switchView(viewName, { updateUrl = true } = {}) {
 }
 
 export function getSavedInitialView() {
-  const hashView = window.location.hash.replace(/^#/, '');
-  if (VIEWS_ORDER.includes(hashView)) return hashView;
+  const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+  const isReload = !navEntry || navEntry.type === 'reload';
+
+  if (!isReload) return 'dashboard';
+
   try {
-    const saved = sessionStorage.getItem('dompet_active_view') || localStorage.getItem('dompet_active_view');
+    const saved = sessionStorage.getItem('dompet_active_view');
     if (VIEWS_ORDER.includes(saved)) return saved;
   } catch {
     // Ignore storage access errors
