@@ -397,9 +397,20 @@ function renderTxCategoryChips(type, selectedId = null) {
 
 /* ==================== View Switching & Touch Swipe ==================== */
 
-export function switchView(viewName) {
+export function switchView(viewName, { updateUrl = true } = {}) {
   if (!VIEWS_ORDER.includes(viewName)) return;
   state.activeView = viewName;
+
+  try {
+    sessionStorage.setItem('dompet_active_view', viewName);
+    localStorage.setItem('dompet_active_view', viewName);
+  } catch {
+    // Ignore storage quota errors
+  }
+
+  if (updateUrl && window.location.hash !== `#${viewName}`) {
+    window.history.replaceState(null, '', `#${viewName}`);
+  }
 
   document.querySelectorAll('.view-section').forEach((sec) => {
     sec.classList.toggle('is-active', sec.id === `view-${viewName}`);
@@ -414,10 +425,58 @@ export function switchView(viewName) {
 
   window.scrollTo({ top: 0, behavior: 'instant' });
 
-  if (viewName === 'dashboard') renderDashboardView();
-  else if (viewName === 'transactions') renderTransactionsView();
-  else if (viewName === 'reports') renderReportsView();
-  else if (viewName === 'settings') renderSettingsView();
+  if (viewName === 'dashboard') return renderDashboardView();
+  if (viewName === 'transactions') return renderTransactionsView();
+  if (viewName === 'reports') return renderReportsView();
+  if (viewName === 'settings') return renderSettingsView();
+}
+
+export function getSavedInitialView() {
+  const hashView = window.location.hash.replace(/^#/, '');
+  if (VIEWS_ORDER.includes(hashView)) return hashView;
+  try {
+    const saved = sessionStorage.getItem('dompet_active_view') || localStorage.getItem('dompet_active_view');
+    if (VIEWS_ORDER.includes(saved)) return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'dashboard';
+}
+
+export function primeActiveViewShell() {
+  const targetView = getSavedInitialView();
+  state.activeView = targetView;
+  document.querySelectorAll('.view-section').forEach((sec) => {
+    sec.classList.toggle('is-active', sec.id === `view-${targetView}`);
+  });
+  document.querySelectorAll('.sidebar-nav-item, .nav-item').forEach((btn) => {
+    const active = btn.dataset.view === targetView;
+    btn.classList.toggle('is-active', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+}
+
+export async function restoreInitialView() {
+  const targetView = getSavedInitialView();
+
+  try {
+    const savedPeriod = sessionStorage.getItem('dompet_tx_period');
+    if (['daily', 'weekly', 'monthly', 'annual'].includes(savedPeriod)) {
+      state.txPeriodMode = savedPeriod;
+      document.querySelectorAll('[data-tx-period]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.txPeriod === savedPeriod);
+      });
+    }
+    const savedSetTab = sessionStorage.getItem('dompet_settings_tab');
+    if (['general', 'income', 'expense', 'wallets'].includes(savedSetTab)) {
+      switchSettingsTab(savedSetTab);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+
+  await switchView(targetView);
 }
 
 function bindSwipeNavigation() {
@@ -1173,6 +1232,11 @@ function renderAnnualHorizontalRecap(months, year) {
 
 function switchSettingsTab(tab) {
   state.settingsTab = tab;
+  try {
+    sessionStorage.setItem('dompet_settings_tab', tab);
+  } catch {
+    // Ignore storage errors
+  }
   document.querySelectorAll('[data-settings-tab]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.settingsTab === tab);
   });
@@ -1635,11 +1699,23 @@ export function bindUIEvents() {
   document.querySelectorAll('[data-tx-period]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.txPeriodMode = btn.dataset.txPeriod;
+      try {
+        sessionStorage.setItem('dompet_tx_period', state.txPeriodMode);
+      } catch {
+        // Ignore storage errors
+      }
       document.querySelectorAll('[data-tx-period]').forEach((b) => {
         b.classList.toggle('is-active', b.dataset.txPeriod === state.txPeriodMode);
       });
       renderTransactionsView();
     });
+  });
+
+  window.addEventListener('hashchange', () => {
+    const hashView = window.location.hash.replace(/^#/, '');
+    if (VIEWS_ORDER.includes(hashView) && hashView !== state.activeView) {
+      switchView(hashView, { updateUrl: false });
+    }
   });
 
   $('tx-picker-prev').addEventListener('click', () => {

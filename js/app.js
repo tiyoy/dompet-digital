@@ -7,9 +7,10 @@ import { initDB } from './db/db.js';
 import {
   bindUIEvents,
   initTheme,
+  primeActiveViewShell,
   refreshCategories,
   refreshWallets,
-  renderDashboardView,
+  restoreInitialView,
   showToast
 } from './modules/ui.js';
 import { runAutoBackupIfDue } from './modules/backup.js';
@@ -99,26 +100,16 @@ function setupInstallPrompt() {
 }
 
 async function bootstrap() {
+  primeActiveViewShell();
   registerServiceWorker();
   setupInstallPrompt();
 
   try {
     await initDB();
-    if (new URLSearchParams(window.location.search).get('restore') === '1') {
-      const resp = await fetch('./backup-user-2026-12-03.json', { cache: 'no-store' });
-      if (resp.ok) {
-        const parsed = await resp.json();
-        const check = validateBackupPayload(parsed);
-        if (check.valid) {
-          await replaceAllData(check.normalized);
-          window.history.replaceState({}, '', './index.html');
-        }
-      }
-    }
     bindUIEvents();
     await initTheme();
     await Promise.all([refreshCategories(), refreshWallets()]);
-    await renderDashboardView();
+    await restoreInitialView();
 
     // Run scheduled Auto-Backup check in background
     const backupResult = await runAutoBackupIfDue();
