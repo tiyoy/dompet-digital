@@ -3,8 +3,8 @@
  */
 
 export const DB_NAME = 'DompetDigitalDB';
-export const DB_VERSION = 2;
-export const BACKUP_SCHEMA_VERSION = 2;
+export const DB_VERSION = 3;
+export const BACKUP_SCHEMA_VERSION = 3;
 export const DEFAULT_WALLET_ID = 'wallet_cash';
 export const RESET_CONFIRM_KEYWORD = 'HAPUS SEMUA';
 export const MAX_RESTORE_SNAPSHOTS = 5;
@@ -156,6 +156,26 @@ export function formatCompactRupiah(amount) {
   if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1).replace('.0', '')} jt`;
   if (abs >= 1_000) return `${sign}${(abs / 1_000).toFixed(0)} rb`;
   return `${sign}${abs}`;
+}
+
+/**
+ * Format short currency for compact debt progress labels (e.g. "Rp 300rb", "Rp 1jt")
+ */
+export function formatShortRupiah(amount) {
+  const abs = Math.abs(Number(amount) || 0);
+  const sign = Number(amount) < 0 ? '-' : '';
+  if (abs >= 1_000_000_000) {
+    const v = (abs / 1_000_000_000).toFixed(1).replace('.0', '').replace('.', ',');
+    return `${sign}Rp ${v}M`;
+  }
+  if (abs >= 1_000_000) {
+    const v = (abs / 1_000_000).toFixed(1).replace('.0', '').replace('.', ',');
+    return `${sign}Rp ${v}jt`;
+  }
+  if (abs >= 1_000) {
+    return `${sign}Rp ${Math.round(abs / 1_000)}rb`;
+  }
+  return `${sign}Rp ${Math.round(abs)}`;
 }
 
 /**

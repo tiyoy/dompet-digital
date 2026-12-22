@@ -12,6 +12,7 @@ import {
   getAllTransactions,
   getAllCategories,
   getAllWallets,
+  getAllDebts,
   getSetting,
   setSetting,
   replaceAllData
@@ -70,10 +71,11 @@ async function verifyDirectoryPermission(dirHandle, requestIfNeeded = false) {
 }
 
 export async function buildBackupPayload() {
-  const [transactions, categories, wallets] = await Promise.all([
+  const [transactions, categories, wallets, debts] = await Promise.all([
     getAllTransactions(),
     getAllCategories(),
-    getAllWallets()
+    getAllWallets(),
+    getAllDebts()
   ]);
   return {
     app: 'DompetDigitalPWA',
@@ -81,7 +83,8 @@ export async function buildBackupPayload() {
     exportedAt: new Date().toISOString(),
     wallets,
     categories,
-    transactions
+    transactions,
+    debts
   };
 }
 
@@ -140,6 +143,9 @@ export function validateBackupPayload(data) {
   }
   if (data.categories !== undefined && !Array.isArray(data.categories)) {
     errors.push('Data kategori tidak valid.');
+  }
+  if (data.debts !== undefined && !Array.isArray(data.debts)) {
+    errors.push('Data utang-piutang tidak valid.');
   }
 
   if (errors.length > 0) {
@@ -212,13 +218,55 @@ export function validateBackupPayload(data) {
     });
   }
 
+  const validDebts = [];
+  if (Array.isArray(data.debts)) {
+    for (const debt of data.debts) {
+      if (!debt || typeof debt !== 'object') continue;
+      if (!debt.id || !debt.person) continue;
+      const amount = Math.max(0, Math.round(Number(debt.amount) || 0));
+      if (amount <= 0) continue;
+      const parsedDate = parseDateAndTime(debt.date);
+      const parsedDue = debt.dueDate ? parseDateAndTime(debt.dueDate) : null;
+      const payments = Array.isArray(debt.payments)
+        ? debt.payments
+            .filter((p) => p && typeof p === 'object')
+            .map((p, idx) => {
+              const parsedPayDate = parseDateAndTime(p.date);
+              return {
+                id: String(p.id || `dp_${debt.id}_${idx}`),
+                amount: Math.max(0, Math.round(Number(p.amount) || 0)),
+                date: parsedPayDate ? parsedPayDate.date : (parsedDate ? parsedDate.date : toLocalDateInput()),
+                walletId: p.walletId ? String(p.walletId) : null,
+                txId: p.txId ? String(p.txId) : null,
+                recordTransaction: p.recordTransaction !== false,
+                createdAt: Number(p.createdAt) || Date.now()
+              };
+            })
+            .filter((p) => p.amount > 0)
+        : [];
+      validDebts.push({
+        id: String(debt.id),
+        direction: debt.direction === 'payable' ? 'payable' : 'receivable',
+        person: String(debt.person).trim(),
+        amount,
+        note: String(debt.note || ''),
+        walletId: debt.walletId ? String(debt.walletId) : null,
+        date: parsedDate ? parsedDate.date : toLocalDateInput(),
+        dueDate: parsedDue ? parsedDue.date : null,
+        payments,
+        createdAt: Number(debt.createdAt) || Date.now()
+      });
+    }
+  }
+
   return {
     valid: true,
     errors: [],
     normalized: {
       transactions: validTransactions,
       categories: validCategories,
-      wallets: validWallets
+      wallets: validWallets,
+      debts: validDebts
     }
   };
 }
@@ -256,6 +304,7 @@ export async function createAutoRestoreSnapshot(reason = 'Otomatis') {
     createdAt: new Date().toISOString(),
     reason,
     txCount: payload.transactions.length,
+    debtCount: payload.debts.length,
     payload
   };
 
@@ -397,8 +446,8 @@ export async function runAutoBackupIfDue() {
   const config = await getBackupConfig();
   if (!isBackupDue(config)) return { ran: false };
 
-  const transactions = await getAllTransactions();
-  if (transactions.length === 0) return { ran: false };
+  const [transactions, debts] = await Promise.all([getAllTransactions(), getAllDebts()]);
+  if (transactions.length === 0 && debts.length === 0) return { ran: false };
 
   // Always create secondary Auto Restore Point in IndexedDB
   await createAutoRestoreSnapshot(`Auto (${config.frequency})`);

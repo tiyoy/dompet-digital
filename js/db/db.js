@@ -8,7 +8,8 @@ import {
   DB_VERSION,
   DEFAULT_CATEGORIES,
   DEFAULT_WALLETS,
-  DEFAULT_WALLET_ID
+  DEFAULT_WALLET_ID,
+  toLocalDateInput
 } from '../utils/constants.js';
 
 let dbInstance = null;
@@ -28,49 +29,70 @@ function waitTransaction(tx) {
   });
 }
 
-export async function initDB() {
-  if (dbInstance) return dbInstance;
+const REQUIRED_STORES = ['transactions', 'categories', 'wallets', 'settings', 'debts'];
 
-  dbInstance = await new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+function ensureDatabaseStores(db, transaction = null) {
+  if (!db.objectStoreNames.contains('transactions')) {
+    const txStore = db.createObjectStore('transactions', { keyPath: 'id' });
+    txStore.createIndex('date', 'date', { unique: false });
+    txStore.createIndex('month', 'month', { unique: false });
+    txStore.createIndex('year', 'year', { unique: false });
+    txStore.createIndex('type', 'type', { unique: false });
+    txStore.createIndex('categoryId', 'categoryId', { unique: false });
+    txStore.createIndex('walletId', 'walletId', { unique: false });
+    txStore.createIndex('timestamp', 'timestamp', { unique: false });
+  } else if (transaction) {
+    const txStore = transaction.objectStore('transactions');
+    if (!txStore.indexNames.contains('walletId')) {
+      txStore.createIndex('walletId', 'walletId', { unique: false });
+    }
+  }
+
+  if (!db.objectStoreNames.contains('categories')) {
+    const catStore = db.createObjectStore('categories', { keyPath: 'id' });
+    catStore.createIndex('type', 'type', { unique: false });
+  }
+
+  if (!db.objectStoreNames.contains('wallets')) {
+    db.createObjectStore('wallets', { keyPath: 'id' });
+  }
+
+  if (!db.objectStoreNames.contains('settings')) {
+    db.createObjectStore('settings', { keyPath: 'key' });
+  }
+
+  if (!db.objectStoreNames.contains('debts')) {
+    const debtStore = db.createObjectStore('debts', { keyPath: 'id' });
+    debtStore.createIndex('direction', 'direction', { unique: false });
+    debtStore.createIndex('dueDate', 'dueDate', { unique: false });
+  }
+}
+
+function openDatabase(version) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, version);
 
     request.onupgradeneeded = (event) => {
-      const db = event.target.result;
-
-      if (!db.objectStoreNames.contains('transactions')) {
-        const txStore = db.createObjectStore('transactions', { keyPath: 'id' });
-        txStore.createIndex('date', 'date', { unique: false });
-        txStore.createIndex('month', 'month', { unique: false });
-        txStore.createIndex('year', 'year', { unique: false });
-        txStore.createIndex('type', 'type', { unique: false });
-        txStore.createIndex('categoryId', 'categoryId', { unique: false });
-        txStore.createIndex('walletId', 'walletId', { unique: false });
-        txStore.createIndex('timestamp', 'timestamp', { unique: false });
-      } else {
-        const txStore = event.target.transaction.objectStore('transactions');
-        if (!txStore.indexNames.contains('walletId')) {
-          txStore.createIndex('walletId', 'walletId', { unique: false });
-        }
-      }
-
-      if (!db.objectStoreNames.contains('categories')) {
-        const catStore = db.createObjectStore('categories', { keyPath: 'id' });
-        catStore.createIndex('type', 'type', { unique: false });
-      }
-
-      if (!db.objectStoreNames.contains('wallets')) {
-        db.createObjectStore('wallets', { keyPath: 'id' });
-      }
-
-      if (!db.objectStoreNames.contains('settings')) {
-        db.createObjectStore('settings', { keyPath: 'key' });
-      }
+      ensureDatabaseStores(event.target.result, event.target.transaction);
     };
 
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
+}
 
+export async function initDB() {
+  if (dbInstance) return dbInstance;
+
+  let db = await openDatabase(DB_VERSION);
+  const missingStores = REQUIRED_STORES.filter((name) => !db.objectStoreNames.contains(name));
+  if (missingStores.length > 0) {
+    const nextVersion = Math.max(DB_VERSION, db.version + 1);
+    db.close();
+    db = await openDatabase(nextVersion);
+  }
+
+  dbInstance = db;
   await seedDefaultsIfEmpty();
   return dbInstance;
 }
@@ -247,6 +269,87 @@ export async function deleteCategory(id) {
   await waitTransaction(tx);
 }
 
+/* ==================== Debts (Hutang & Piutang) CRUD ==================== */
+
+function normalizeDebt(raw) {
+  const direction = raw.direction === 'payable' ? 'payable' : 'receivable';
+  const today = toLocalDateInput();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '')) ? String(raw.date) : today;
+  const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.dueDate || '')) ? String(raw.dueDate) : null;
+  const now = Date.now();
+
+  const payments = Array.isArray(raw.payments)
+    ? raw.payments
+        .filter((p) => p && typeof p === 'object')
+        .map((p, idx) => {
+          const pDate = /^\d{4}-\d{2}-\d{2}$/.test(String(p.date || '')) ? String(p.date) : date;
+          return {
+            id: p.id || `dp_${now}_${idx}`,
+            amount: Math.max(0, Math.round(Number(p.amount) || 0)),
+            date: pDate,
+            walletId: p.walletId || null,
+            txId: p.txId || null,
+            recordTransaction: p.recordTransaction !== false,
+            createdAt: Number(p.createdAt) || now
+          };
+        })
+        .filter((p) => p.amount > 0)
+    : [];
+
+  return {
+    id: raw.id,
+    direction,
+    person: String(raw.person || '').trim(),
+    amount: Math.max(0, Math.round(Number(raw.amount) || 0)),
+    note: String(raw.note || '').trim(),
+    walletId: raw.walletId || null,
+    date,
+    dueDate,
+    payments,
+    createdAt: Number(raw.createdAt) || now,
+    updatedAt: now
+  };
+}
+
+export async function addDebt(rawDebt) {
+  const db = await initDB();
+  const record = normalizeDebt(rawDebt);
+  const tx = db.transaction('debts', 'readwrite');
+  tx.objectStore('debts').add(record);
+  await waitTransaction(tx);
+  return record;
+}
+
+export async function saveDebt(rawDebt) {
+  const db = await initDB();
+  const record = normalizeDebt(rawDebt);
+  const tx = db.transaction('debts', 'readwrite');
+  tx.objectStore('debts').put(record);
+  await waitTransaction(tx);
+  return record;
+}
+
+export async function deleteDebt(id) {
+  const db = await initDB();
+  const tx = db.transaction('debts', 'readwrite');
+  tx.objectStore('debts').delete(id);
+  await waitTransaction(tx);
+}
+
+export async function getDebt(id) {
+  const db = await initDB();
+  const tx = db.transaction('debts', 'readonly');
+  return promisifyRequest(tx.objectStore('debts').get(id));
+}
+
+export async function getAllDebts() {
+  const db = await initDB();
+  const tx = db.transaction('debts', 'readonly');
+  const items = await promisifyRequest(tx.objectStore('debts').getAll());
+  items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  return items;
+}
+
 /* ==================== Settings Store ==================== */
 
 export async function getSetting(key, defaultValue = null) {
@@ -265,16 +368,18 @@ export async function setSetting(key, value) {
 
 /* ==================== Bulk Import / Reset ==================== */
 
-export async function replaceAllData({ transactions = [], categories = [], wallets = [] }) {
+export async function replaceAllData({ transactions = [], categories = [], wallets = [], debts = [] }) {
   const db = await initDB();
-  const tx = db.transaction(['transactions', 'categories', 'wallets'], 'readwrite');
+  const tx = db.transaction(['transactions', 'categories', 'wallets', 'debts'], 'readwrite');
   const txStore = tx.objectStore('transactions');
   const catStore = tx.objectStore('categories');
   const walletStore = tx.objectStore('wallets');
+  const debtStore = tx.objectStore('debts');
 
   txStore.clear();
   catStore.clear();
   walletStore.clear();
+  debtStore.clear();
 
   const finalCategories = categories.length > 0 ? categories : DEFAULT_CATEGORIES;
   for (const cat of finalCategories) catStore.put(cat);
@@ -283,16 +388,20 @@ export async function replaceAllData({ transactions = [], categories = [], walle
   for (const w of finalWallets) walletStore.put(w);
 
   for (const item of transactions) txStore.put(normalizeTransaction(item));
+  for (const item of debts) {
+    if (item && item.id && item.person) debtStore.put(normalizeDebt(item));
+  }
   await waitTransaction(tx);
 }
 
 export async function clearAllData() {
   const db = await initDB();
-  const tx = db.transaction(['transactions', 'categories', 'wallets', 'settings'], 'readwrite');
+  const tx = db.transaction(['transactions', 'categories', 'wallets', 'settings', 'debts'], 'readwrite');
   tx.objectStore('transactions').clear();
   tx.objectStore('categories').clear();
   tx.objectStore('wallets').clear();
   tx.objectStore('settings').clear();
+  tx.objectStore('debts').clear();
   await waitTransaction(tx);
   await seedDefaultsIfEmpty();
 }

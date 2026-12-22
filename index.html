@@ -128,6 +128,30 @@
           Saldo per dompet dihitung dari transaksi di dompet tersebut + transfer masuk/keluar. Ketuk dompet untuk lihat transaksinya.
         </p>
 
+        <!-- Hutang & Piutang Summary Card -->
+        <div class="section-header">
+          <h2 class="section-title">Hutang &amp; Piutang</h2>
+          <span id="dash-debts-due-badge" class="debt-due-badge" hidden></span>
+        </div>
+        <button type="button" id="dash-debts-card" class="debt-dash-card" aria-label="Buka catatan hutang dan piutang">
+          <span class="debt-dash-head">
+            <span class="debt-dash-icon" id="icon-debts-dash"></span>
+            <span class="debt-dash-title">Ringkasan utang &amp; piutang</span>
+            <span class="debt-dash-arrow" id="icon-debts-arrow"></span>
+          </span>
+          <span class="debt-dash-figures">
+            <span class="debt-dash-figure">
+              <span class="debt-dash-label">Piutang</span>
+              <span id="dash-debt-receivable" class="debt-dash-value text-income tabular-nums">Rp 0</span>
+            </span>
+            <span class="debt-dash-divider" aria-hidden="true"></span>
+            <span class="debt-dash-figure">
+              <span class="debt-dash-label">Hutang</span>
+              <span id="dash-debt-payable" class="debt-dash-value text-expense tabular-nums">Rp 0</span>
+            </span>
+          </span>
+        </button>
+
         <!-- 4-Card Quick Action Strip (Exact Order from 1.jpeg) -->
         <div class="grid-4">
           <button type="button" id="qa-scan" class="quick-action-card">
@@ -311,6 +335,43 @@
         <div class="settings-section-label" id="tx-count-label">SEMUA TRANSAKSI (0)</div>
         <div id="tx-list-container" class="tx-groups-wrap"></div>
         <button type="button" id="btn-load-more" class="btn btn-secondary btn-block" hidden>Muat Lebih Banyak</button>
+      </section>
+
+      <!-- ==================== HUTANG & PIUTANG VIEW ==================== -->
+      <section id="view-debts" class="view-section" aria-label="Hutang &amp; Piutang">
+        <div class="debt-view-header">
+          <button type="button" id="btn-debts-back" class="btn-icon" aria-label="Kembali ke Dashboard"></button>
+          <div class="debt-view-title-wrap">
+            <h2 class="debt-view-title">Hutang &amp; Piutang</h2>
+            <p class="section-subtitle">Catat pinjaman, cicilan, dan jatuh tempo.</p>
+          </div>
+          <button type="button" id="btn-debt-add" class="btn btn-primary btn-sm">
+            <span id="icon-debt-add"></span>
+            <span>Catat</span>
+          </button>
+        </div>
+
+        <div class="segmented-control debt-direction-control" role="tablist" aria-label="Arah catatan utang">
+          <button type="button" class="segmented-btn is-active" data-debt-direction="receivable">Orang utang ke saya</button>
+          <button type="button" class="segmented-btn" data-debt-direction="payable">Saya utang ke orang</button>
+        </div>
+
+        <div class="debt-summary-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Belum lunas</span>
+            <span id="debt-stat-unpaid" class="kpi-value tabular-nums">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Jatuh tempo minggu ini</span>
+            <span id="debt-stat-due-week" class="kpi-value tabular-nums">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lunas bulan ini</span>
+            <span id="debt-stat-paid-month" class="kpi-value tabular-nums">0</span>
+          </div>
+        </div>
+
+        <div id="debt-list" class="debt-list"></div>
       </section>
 
       <!-- ==================== LAPORAN VIEW (6.jpeg) ==================== -->
@@ -896,6 +957,121 @@
           <button type="button" id="btn-delete-cat-modal" class="btn btn-danger btn-sm" hidden style="margin-right: auto;">Hapus</button>
           <button type="button" class="btn btn-secondary" data-close-modal="modal-category">Batal</button>
           <button type="submit" class="btn btn-primary">Simpan Kategori</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH CATATAN HUTANG / PIUTANG ==================== -->
+  <div id="modal-debt-form" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debt-form-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="debt-form-modal-title" class="modal-title">Catat hutang &amp; piutang</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-debt-form" aria-label="Tutup"></button>
+      </div>
+      <form id="form-debt" class="settings-group">
+        <input type="hidden" id="debt-form-id">
+        <div class="form-group">
+          <span class="form-label">Arah catatan</span>
+          <div class="segmented-control">
+            <button type="button" class="segmented-btn type-income is-active" data-debt-form-direction="receivable">Orang utang ke saya</button>
+            <button type="button" class="segmented-btn type-expense" data-debt-form-direction="payable">Saya utang ke orang</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="debt-person" class="form-label">Nama orang</label>
+          <input type="text" id="debt-person" class="form-control" maxlength="60" placeholder="Contoh: Budi" required>
+        </div>
+
+        <div class="form-group">
+          <label for="debt-amount" class="form-label">Jumlah (Rp)</label>
+          <div class="amount-input-wrap">
+            <span class="amount-prefix">Rp</span>
+            <input type="text" id="debt-amount" class="form-control amount-input" inputmode="numeric" placeholder="0" required autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="debt-wallet" class="form-label">Dompet (opsional)</label>
+          <select id="debt-wallet" class="form-control"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="debt-due-date" class="form-label">Jatuh tempo (opsional)</label>
+          <input type="date" id="debt-due-date" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="debt-note" class="form-label">Catatan (opsional)</label>
+          <input type="text" id="debt-note" class="form-control" maxlength="120" placeholder="Contoh: pinjam buat servis motor">
+        </div>
+
+        <div class="modal-footer-stack">
+          <button type="submit" class="btn btn-primary btn-block">Simpan catatan</button>
+          <button type="button" class="btn btn-secondary btn-block" data-close-modal="modal-debt-form">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DETAIL HUTANG / PIUTANG ==================== -->
+  <div id="modal-debt-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debt-detail-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="debt-detail-title" class="modal-title">Detail</h2>
+          <span id="debt-detail-direction" class="debt-detail-sublabel"></span>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="modal-debt-detail" aria-label="Tutup"></button>
+      </div>
+      <div id="debt-detail-body" class="debt-detail-body"></div>
+      <div class="modal-footer-stack">
+        <button type="button" id="btn-debt-detail-pay" class="btn btn-primary btn-block">Catat pembayaran</button>
+        <button type="button" id="btn-debt-detail-delete" class="btn btn-ghost btn-block debt-delete-btn">Hapus catatan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CATAT BAYAR HUTANG / PIUTANG ==================== -->
+  <div id="modal-debt-payment" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debt-pay-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="debt-pay-title" class="modal-title">Catat Bayar</h2>
+        <button type="button" class="btn-icon" data-close-modal="modal-debt-payment" aria-label="Tutup"></button>
+      </div>
+      <p id="debt-pay-subtitle" class="section-subtitle"></p>
+      <form id="form-debt-payment" class="settings-group">
+        <div class="form-group">
+          <label for="debt-pay-amount" class="form-label">Nominal (Rp)</label>
+          <div class="amount-input-wrap">
+            <span class="amount-prefix">Rp</span>
+            <input type="text" id="debt-pay-amount" class="form-control amount-input" inputmode="numeric" placeholder="0" required autocomplete="off">
+          </div>
+          <span id="debt-pay-remaining-hint" class="picker-hint"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="debt-pay-date" class="form-label">Tanggal</label>
+          <input type="date" id="debt-pay-date" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label for="debt-pay-wallet" class="form-label">Dompet</label>
+          <select id="debt-pay-wallet" class="form-control"></select>
+        </div>
+
+        <label class="debt-pay-check">
+          <input type="checkbox" id="debt-pay-record-tx" checked>
+          <span>
+            <span class="debt-pay-check-title">Catat juga di Transaksi</span>
+            <span class="debt-pay-check-desc" id="debt-pay-check-desc"></span>
+          </span>
+        </label>
+
+        <div class="modal-footer-stack">
+          <button type="submit" id="btn-debt-pay-submit" class="btn btn-primary btn-block">Bayar</button>
+          <button type="button" class="btn btn-secondary btn-block" data-close-modal="modal-debt-payment">Batal</button>
         </div>
       </form>
     </div>

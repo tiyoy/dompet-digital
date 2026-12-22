@@ -20,6 +20,7 @@ import {
   formatNumberInput,
   formatRelativeDateID,
   formatRupiah,
+  formatShortRupiah,
   generateId,
   getIconSvg,
   parseRupiahInput,
@@ -27,19 +28,24 @@ import {
   toLocalTimeInput
 } from '../utils/constants.js';
 import {
+  addDebt,
   addTransaction,
   clearAllData,
   deleteCategory,
+  deleteDebt,
   deleteTransaction,
   deleteWallet,
   getAllCategories,
+  getAllDebts,
   getAllTransactions,
   getAllWallets,
+  getDebt,
   getSetting,
   getTransaction,
   getTransactionsByMonth,
   getTransactionsByYear,
   saveCategory,
+  saveDebt,
   saveWallet,
   setSetting,
   updateTransaction
@@ -71,6 +77,7 @@ import {
 import { scanReceiptFile } from './ocr.js';
 
 const VIEWS_ORDER = ['dashboard', 'transactions', 'reports', 'settings'];
+const ALL_VIEWS = [...VIEWS_ORDER, 'debts'];
 const PAGE_SIZE = 60;
 
 const FONT_CONFIGS = {
@@ -177,7 +184,14 @@ const state = {
   newCatColor: CATEGORY_COLORS[0],
   newWalletIcon: 'banknote',
   newWalletColor: '#158059',
-  lastOcrResult: null
+  lastOcrResult: null,
+
+  // Hutang & Piutang
+  debtDirection: 'receivable',
+  debtFormDirection: 'receivable',
+  debtsCache: [],
+  activeDebtDetailId: null,
+  paymentDebtId: null
 };
 
 const $ = (id) => document.getElementById(id);
@@ -284,6 +298,14 @@ function hydrateStaticIcons() {
   $('icon-tx-scan').innerHTML = getIconSvg('camera', 16);
   $('icon-ocr-camera').innerHTML = getIconSvg('camera', 17);
   $('icon-ocr-upload').innerHTML = getIconSvg('upload', 17);
+  const setDebtIcon = (id, iconName, size) => {
+    const el = $(id);
+    if (el) el.innerHTML = getIconSvg(iconName, size);
+  };
+  setDebtIcon('btn-debts-back', 'chevronLeft', 18);
+  setDebtIcon('icon-debt-add', 'plus', 15);
+  setDebtIcon('icon-debts-dash', 'swap', 18);
+  setDebtIcon('icon-debts-arrow', 'chevronRight', 16);
 
   $('tx-picker-prev').innerHTML = getIconSvg('chevronLeft', 18);
   $('tx-picker-next').innerHTML = getIconSvg('chevronRight', 18);
@@ -371,6 +393,23 @@ function populateWalletSelects(selectedWalletId = null) {
       transferTo.value = state.wallets[1].id;
     }
   }
+
+  const debtWallet = $('debt-wallet');
+  if (debtWallet) {
+    const prevDebtWallet = selectedWalletId !== null && selectedWalletId !== undefined
+      ? selectedWalletId
+      : debtWallet.value;
+    debtWallet.innerHTML = '<option value="">Tidak terkait dompet</option>' + optionsHtml;
+    if (prevDebtWallet && state.walletsMap.has(prevDebtWallet)) debtWallet.value = prevDebtWallet;
+    else debtWallet.value = '';
+  }
+
+  const debtPayWallet = $('debt-pay-wallet');
+  if (debtPayWallet) {
+    debtPayWallet.innerHTML = optionsHtml;
+    if (selectedWalletId && state.walletsMap.has(selectedWalletId)) debtPayWallet.value = selectedWalletId;
+    else if (state.wallets.length > 0) debtPayWallet.value = state.wallets[0].id;
+  }
 }
 
 function renderTxCategoryChips(type, selectedId = null) {
@@ -398,7 +437,7 @@ function renderTxCategoryChips(type, selectedId = null) {
 /* ==================== View Switching & Touch Swipe ==================== */
 
 export function switchView(viewName, { updateUrl = true } = {}) {
-  if (!VIEWS_ORDER.includes(viewName)) return;
+  if (!ALL_VIEWS.includes(viewName)) return;
   state.activeView = viewName;
 
   try {
@@ -428,9 +467,13 @@ export function switchView(viewName, { updateUrl = true } = {}) {
   if (viewName === 'transactions') return renderTransactionsView();
   if (viewName === 'reports') return renderReportsView();
   if (viewName === 'settings') return renderSettingsView();
+  if (viewName === 'debts') return renderDebtsView();
 }
 
 export function getSavedInitialView() {
+  const hashView = window.location.hash.replace(/^#/, '');
+  if (ALL_VIEWS.includes(hashView)) return hashView;
+
   const navEntry = performance.getEntriesByType?.('navigation')?.[0];
   const isReload = !navEntry || navEntry.type === 'reload';
 
@@ -438,7 +481,7 @@ export function getSavedInitialView() {
 
   try {
     const saved = sessionStorage.getItem('dompet_active_view');
-    if (VIEWS_ORDER.includes(saved)) return saved;
+    if (ALL_VIEWS.includes(saved)) return saved;
   } catch {
     // Ignore storage access errors
   }
@@ -503,6 +546,7 @@ function bindSwipeNavigation() {
     if (Math.abs(dx) < 65 || Math.abs(dy) > 55) return;
 
     const idx = VIEWS_ORDER.indexOf(state.activeView);
+    if (idx < 0) return;
     if (dx < 0 && idx < VIEWS_ORDER.length - 1) switchView(VIEWS_ORDER[idx + 1]);
     else if (dx > 0 && idx > 0) switchView(VIEWS_ORDER[idx - 1]);
   }, { passive: true });
@@ -617,7 +661,7 @@ function renderGroupedTransactionCards(transactions, containerEl, emptyDesc, sho
 export async function renderDashboardView() {
   const now = new Date();
   const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const allTx = await getAllTransactions();
+  const [allTx, allDebts] = await Promise.all([getAllTransactions(), getAllDebts()]);
   const monthTx = allTx.filter((t) => t.month === currentMonthKey);
 
   state.walletBalances = computeWalletBalances(state.wallets, allTx);
@@ -631,6 +675,7 @@ export async function renderDashboardView() {
   $('dash-month-expense').textContent = formatRupiah(monthSummary.expense);
 
   renderDashboardWalletsGrid();
+  renderDashboardDebtsCard(allDebts);
 
   const dayOfMonth = Math.max(1, now.getDate());
   const avgDailyExpense = Math.round(monthSummary.expense / dayOfMonth);
@@ -676,6 +721,323 @@ function renderDashboardWalletsGrid() {
         </button>`;
     })
     .join('');
+}
+
+/* ==================== Hutang & Piutang ==================== */
+
+function daysBetweenIso(startIso, endIso) {
+  const [sy, sm, sd] = startIso.split('-').map(Number);
+  const [ey, em, ed] = endIso.split('-').map(Number);
+  return Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000);
+}
+
+function formatShortDateID(isoDate) {
+  if (!isoDate) return '-';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  return `${d} ${MONTH_SHORT_ID[m - 1]} ${y}`;
+}
+
+function computeDebtMetrics(debt) {
+  const payments = Array.isArray(debt.payments) ? debt.payments : [];
+  const paid = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const amount = Math.max(0, Number(debt.amount) || 0);
+  const remaining = Math.max(0, amount - paid);
+  const paidPct = amount > 0 ? Math.min(100, Math.round((paid / amount) * 100)) : 0;
+  return { paid, amount, remaining, paidPct, isPaid: remaining <= 0 };
+}
+
+function getDebtPaidDate(debt) {
+  const payments = [...(debt.payments || [])].sort(
+    (a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0)
+  );
+  return payments[0]?.date || null;
+}
+
+function getDebtStatus(debt, todayIso = toLocalDateInput(), precomputed = null) {
+  const metrics = precomputed || computeDebtMetrics(debt);
+  if (metrics.isPaid) {
+    return { code: 'paid', label: 'Lunas', cls: 'is-paid', priority: 3, sortDays: 0, ...metrics };
+  }
+  if (debt.dueDate) {
+    if (debt.dueDate < todayIso) {
+      const lateDays = Math.max(1, daysBetweenIso(debt.dueDate, todayIso));
+      return { code: 'overdue', label: `Telat ${lateDays} hari`, cls: 'is-overdue', priority: 0, sortDays: -lateDays, ...metrics };
+    }
+    const daysLeft = daysBetweenIso(todayIso, debt.dueDate);
+    if (daysLeft <= 7) {
+      const label = daysLeft === 0 ? 'Jatuh tempo hari ini' : `Jatuh tempo ${daysLeft} hari lagi`;
+      return { code: 'due', label, cls: 'is-due', priority: 1, sortDays: daysLeft, ...metrics };
+    }
+    return { code: 'unpaid', label: 'Belum lunas', cls: 'is-unpaid', priority: 2, sortDays: daysLeft, ...metrics };
+  }
+  return { code: 'unpaid', label: 'Belum lunas', cls: 'is-unpaid', priority: 2, sortDays: 999999, ...metrics };
+}
+
+function getPersonInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+function renderDashboardDebtsCard(debts) {
+  const card = $('dash-debts-card');
+  if (!card) return;
+  const today = toLocalDateInput();
+  let receivableTotal = 0;
+  let payableTotal = 0;
+  let dueCount = 0;
+
+  for (const debt of debts) {
+    const metrics = computeDebtMetrics(debt);
+    if (debt.direction === 'payable') payableTotal += metrics.remaining;
+    else receivableTotal += metrics.remaining;
+    const status = getDebtStatus(debt, today, metrics);
+    if (status.code === 'overdue' || status.code === 'due') dueCount += 1;
+  }
+
+  $('dash-debt-receivable').textContent = formatRupiah(receivableTotal);
+  $('dash-debt-payable').textContent = formatRupiah(payableTotal);
+  const badge = $('dash-debts-due-badge');
+  if (badge) {
+    badge.hidden = dueCount === 0;
+    badge.textContent = `${dueCount} jatuh tempo`;
+  }
+}
+
+function syncDebtDirectionButtons() {
+  document.querySelectorAll('[data-debt-direction]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.debtDirection === state.debtDirection);
+  });
+}
+
+function setDebtFormDirection(direction) {
+  state.debtFormDirection = direction === 'payable' ? 'payable' : 'receivable';
+  document.querySelectorAll('[data-debt-form-direction]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.debtFormDirection === state.debtFormDirection);
+  });
+}
+
+function renderDebtCard(debt, todayIso) {
+  const metrics = computeDebtMetrics(debt);
+  const status = getDebtStatus(debt, todayIso, metrics);
+  const isReceivable = debt.direction === 'receivable';
+  const dirClass = isReceivable ? 'is-receivable' : 'is-payable';
+  const colorClass = isReceivable ? 'text-income' : 'text-expense';
+  const sublabel = isReceivable ? 'Piutang' : 'Hutang';
+  const amountText = formatRupiah(metrics.isPaid ? debt.amount : metrics.remaining);
+  const hasPayments = (debt.payments || []).length > 0 && debt.amount > 0;
+  const progressHtml = hasPayments
+    ? `<div class="debt-progress">
+        <div class="debt-progress-track"><div class="debt-progress-fill ${dirClass}" style="width:${metrics.paidPct}%;"></div></div>
+        <div class="debt-progress-text tabular-nums">${escapeHtml(formatShortRupiah(metrics.paid))} / ${escapeHtml(formatShortRupiah(debt.amount))}</div>
+      </div>`
+    : '';
+  const footerMeta = debt.dueDate
+    ? `Jatuh tempo ${formatShortDateID(debt.dueDate)}`
+    : `Dipinjam ${formatShortDateID(debt.date)}`;
+
+  return `<article class="debt-card ${dirClass}" data-debt-id="${escapeHtml(debt.id)}">
+    <div class="debt-card-main" data-debt-open="${escapeHtml(debt.id)}" role="button" tabindex="0" aria-label="Lihat detail ${escapeHtml(debt.person)}">
+      <div class="debt-avatar ${dirClass}">${escapeHtml(getPersonInitials(debt.person))}</div>
+      <div class="debt-card-body">
+        <div class="debt-name-row">
+          <span class="debt-name">${escapeHtml(debt.person)}</span>
+          <span class="debt-sublabel ${dirClass}">${sublabel}</span>
+        </div>
+        ${debt.note ? `<div class="debt-note">${escapeHtml(debt.note)}</div>` : ''}
+        ${progressHtml}
+      </div>
+      <div class="debt-right">
+        <span class="debt-amount tabular-nums ${colorClass}">${amountText}</span>
+        <span class="debt-badge ${status.cls}">${escapeHtml(status.label)}</span>
+      </div>
+    </div>
+    ${metrics.isPaid ? '' : `<div class="debt-card-footer">
+      <span class="debt-footer-meta">${escapeHtml(footerMeta)}</span>
+      <button type="button" class="btn btn-secondary btn-sm debt-pay-btn ${dirClass}" data-debt-pay="${escapeHtml(debt.id)}">Catat Bayar</button>
+    </div>`}
+  </article>`;
+}
+
+export async function renderDebtsView() {
+  const container = $('debt-list');
+  if (!container) return;
+
+  const debts = await getAllDebts();
+  state.debtsCache = debts;
+  syncDebtDirectionButtons();
+
+  const today = toLocalDateInput();
+  const monthKey = today.slice(0, 7);
+  const weekStart = toLocalDateInput(getMondayOfWeek(today));
+  const weekEnd = addDaysIso(weekStart, 6);
+
+  const directionDebts = debts.filter((d) => d.direction === state.debtDirection);
+  let unpaidCount = 0;
+  let dueWeekCount = 0;
+  let paidMonthCount = 0;
+
+  for (const debt of directionDebts) {
+    const metrics = computeDebtMetrics(debt);
+    if (!metrics.isPaid) {
+      unpaidCount += 1;
+      if (debt.dueDate && debt.dueDate >= weekStart && debt.dueDate <= weekEnd) dueWeekCount += 1;
+    } else {
+      const paidDate = getDebtPaidDate(debt);
+      if (paidDate && paidDate.slice(0, 7) === monthKey) paidMonthCount += 1;
+    }
+  }
+
+  $('debt-stat-unpaid').textContent = unpaidCount.toLocaleString('id-ID');
+  $('debt-stat-due-week').textContent = dueWeekCount.toLocaleString('id-ID');
+  $('debt-stat-paid-month').textContent = paidMonthCount.toLocaleString('id-ID');
+
+  if (directionDebts.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">${getIconSvg('swap', 22)}</div>
+        <div class="empty-state-title">Belum ada catatan utang</div>
+        <div class="empty-state-desc">Catat pinjaman ke teman biar nggak lupa.</div>
+      </div>`;
+    return;
+  }
+
+  const sorted = [...directionDebts].sort((a, b) => {
+    const sa = getDebtStatus(a, today);
+    const sb = getDebtStatus(b, today);
+    if (sa.priority !== sb.priority) return sa.priority - sb.priority;
+    if (sa.sortDays !== sb.sortDays) return sa.sortDays - sb.sortDays;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+
+  container.innerHTML = sorted.map((debt) => renderDebtCard(debt, today)).join('');
+}
+
+function openDebtFormModal() {
+  $('debt-form-id').value = '';
+  $('debt-person').value = '';
+  $('debt-amount').value = '';
+  $('debt-due-date').value = '';
+  $('debt-note').value = '';
+  populateWalletSelects();
+  $('debt-wallet').value = '';
+  setDebtFormDirection(state.debtDirection);
+  openModal('modal-debt-form');
+  setTimeout(() => $('debt-person').focus(), 40);
+}
+
+async function openDebtDetailModal(id) {
+  const debt = await getDebt(id);
+  if (!debt) return;
+  state.activeDebtDetailId = debt.id;
+  renderDebtDetailContent(debt);
+  openModal('modal-debt-detail');
+}
+
+function renderDebtDetailContent(debt) {
+  const metrics = computeDebtMetrics(debt);
+  const status = getDebtStatus(debt);
+  const isReceivable = debt.direction === 'receivable';
+  const dirClass = isReceivable ? 'is-receivable' : 'is-payable';
+  const colorClass = isReceivable ? 'text-income' : 'text-expense';
+  const walletName = debt.walletId ? (state.walletsMap.get(debt.walletId)?.name || 'Dompet') : 'Tidak terkait dompet';
+  const paymentCount = (debt.payments || []).length;
+  const paymentsSorted = [...(debt.payments || [])].sort(
+    (a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0)
+  );
+
+  const historyHtml = paymentsSorted.length > 0
+    ? paymentsSorted
+        .map((p) => {
+          const pWallet = p.walletId ? (state.walletsMap.get(p.walletId)?.name || 'Dompet') : '-';
+          const txNote = p.txId ? `Dicatat di Transaksi (${pWallet})` : 'Tidak dicatat di Transaksi';
+          return `<div class="debt-payment-row">
+            <div>
+              <div class="debt-payment-amount tabular-nums">${formatRupiah(p.amount)}</div>
+              <div class="debt-payment-meta">${escapeHtml(txNote)}</div>
+            </div>
+            <span class="debt-payment-date">${escapeHtml(formatShortDateID(p.date))}</span>
+          </div>`;
+        })
+        .join('')
+    : '<p class="section-subtitle">Belum ada pembayaran.</p>';
+
+  $('debt-detail-title').textContent = debt.person;
+  $('debt-detail-direction').textContent = isReceivable
+    ? 'Piutang — orang utang ke saya'
+    : 'Hutang — saya utang ke orang';
+
+  $('debt-detail-body').innerHTML = `
+    <div class="debt-detail-hero">
+      <span class="debt-detail-tag ${dirClass}">${isReceivable ? 'Piutang · Orang utang ke saya' : 'Hutang · Saya utang ke orang'}</span>
+      <span class="debt-detail-caption">${metrics.isPaid ? 'Sudah lunas' : 'Sisa belum dibayar'}</span>
+      <span class="debt-detail-remaining tabular-nums ${colorClass}">${formatRupiah(metrics.remaining)}</span>
+      <span class="debt-detail-original">Dari total ${formatRupiah(debt.amount)}${paymentCount > 0 ? ` · ${escapeHtml(formatShortRupiah(metrics.paid))} sudah dibayar` : ''}</span>
+      ${paymentCount > 0 ? `<div class="debt-progress">
+        <div class="debt-progress-track"><div class="debt-progress-fill ${dirClass}" style="width:${metrics.paidPct}%;"></div></div>
+        <div class="debt-progress-text tabular-nums">${escapeHtml(formatShortRupiah(metrics.paid))} / ${escapeHtml(formatShortRupiah(debt.amount))}</div>
+      </div>` : ''}
+      <div class="debt-detail-meta">
+        <div class="debt-detail-meta-item">
+          <span class="debt-detail-meta-label">Status</span>
+          <span class="debt-detail-meta-value">${escapeHtml(status.label)}</span>
+        </div>
+        <div class="debt-detail-meta-item">
+          <span class="debt-detail-meta-label">Jatuh tempo</span>
+          <span class="debt-detail-meta-value">${debt.dueDate ? escapeHtml(formatDateID(debt.dueDate)) : 'Tidak ada'}</span>
+        </div>
+        <div class="debt-detail-meta-item">
+          <span class="debt-detail-meta-label">Tanggal pinjam</span>
+          <span class="debt-detail-meta-value">${escapeHtml(formatDateID(debt.date))}</span>
+        </div>
+        <div class="debt-detail-meta-item">
+          <span class="debt-detail-meta-label">Dompet</span>
+          <span class="debt-detail-meta-value">${escapeHtml(walletName)}</span>
+        </div>
+        ${debt.note ? `<div class="debt-detail-meta-item is-wide">
+          <span class="debt-detail-meta-label">Catatan</span>
+          <span class="debt-detail-meta-value">${escapeHtml(debt.note)}</span>
+        </div>` : ''}
+      </div>
+    </div>
+    <div>
+      <div class="settings-section-label">RIWAYAT PEMBAYARAN</div>
+      <div class="debt-payment-history">${historyHtml}</div>
+    </div>`;
+
+  const payBtn = $('btn-debt-detail-pay');
+  payBtn.disabled = metrics.isPaid;
+  payBtn.textContent = metrics.isPaid ? 'Sudah lunas' : 'Catat pembayaran';
+  payBtn.dataset.debtId = debt.id;
+  const deleteBtn = $('btn-debt-detail-delete');
+  deleteBtn.dataset.debtId = debt.id;
+}
+
+async function openDebtPaymentModal(debtId) {
+  const debt = await getDebt(debtId);
+  if (!debt) return;
+  const metrics = computeDebtMetrics(debt);
+  if (metrics.isPaid) {
+    showToast('Catatan ini sudah lunas.', 'error');
+    return;
+  }
+
+  state.paymentDebtId = debt.id;
+  populateWalletSelects(debt.walletId || null);
+  $('debt-pay-title').textContent = debt.direction === 'receivable' ? `Tagih ${debt.person}` : `Bayar ${debt.person}`;
+  $('debt-pay-subtitle').textContent = `Sisa ${formatRupiah(metrics.remaining)} dari ${formatRupiah(debt.amount)}`;
+  $('debt-pay-remaining-hint').textContent = `Maksimal ${formatRupiah(metrics.remaining)}`;
+  $('debt-pay-amount').value = '';
+  $('debt-pay-date').value = toLocalDateInput();
+  $('debt-pay-record-tx').checked = true;
+  $('debt-pay-check-desc').textContent = debt.direction === 'receivable'
+    ? 'Pembayaran piutang otomatis dicatat sebagai pemasukan dan menambah saldo dompet.'
+    : 'Pembayaran hutang otomatis dicatat sebagai pengeluaran dan mengurangi saldo dompet.';
+  $('btn-debt-pay-submit').textContent = debt.direction === 'receivable' ? 'Tagih' : 'Bayar';
+  openModal('modal-debt-payment');
+  setTimeout(() => $('debt-pay-amount').focus(), 40);
 }
 
 /* ==================== Transaksi View (2.jpeg - 5.jpeg) ==================== */
@@ -1275,7 +1637,7 @@ export async function renderSettingsView() {
   const lastStatus = $('backup-last-status');
   if (snapshots && snapshots.length > 0) {
     const dt = new Date(snapshots[0].createdAt).toLocaleString('id-ID');
-    lastStatus.textContent = `Snapshot cadangan terakhir: ${dt} (${snapshots[0].txCount} transaksi).`;
+    lastStatus.textContent = `Snapshot cadangan terakhir: ${dt} (${snapshots[0].txCount} transaksi${snapshots[0].debtCount ? `, ${snapshots[0].debtCount} utang` : ''}).`;
   } else {
     lastStatus.textContent = 'Snapshot cadangan terakhir: belum pernah dibuat.';
   }
@@ -1297,7 +1659,7 @@ function renderSnapshotList(snapshots) {
       return `<div class="snapshot-item">
         <div>
           <strong>${escapeHtml(snap.reason)}</strong>
-          <div class="setting-desc">${escapeHtml(dt)} &middot; ${snap.txCount} transaksi</div>
+          <div class="setting-desc">${escapeHtml(dt)} &middot; ${snap.txCount} transaksi${snap.debtCount ? ` &middot; ${snap.debtCount} utang` : ''}</div>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" data-restore-snapshot="${escapeHtml(snap.id)}">Pulihkan</button>
       </div>`;
@@ -1620,6 +1982,7 @@ function refreshActiveView() {
   else if (state.activeView === 'transactions') renderTransactionsView();
   else if (state.activeView === 'reports') renderReportsView();
   else if (state.activeView === 'settings') renderSettingsView();
+  else if (state.activeView === 'debts') renderDebtsView();
 }
 
 /* ==================== Event Binding ==================== */
@@ -1715,7 +2078,7 @@ export function bindUIEvents() {
 
   window.addEventListener('hashchange', () => {
     const hashView = window.location.hash.replace(/^#/, '');
-    if (VIEWS_ORDER.includes(hashView) && hashView !== state.activeView) {
+    if (ALL_VIEWS.includes(hashView) && hashView !== state.activeView) {
       switchView(hashView, { updateUrl: false });
     }
   });
@@ -2246,6 +2609,169 @@ export function bindUIEvents() {
     closeModal('modal-reset');
     showToast('Seluruh data berhasil direset.', 'success');
     switchView('dashboard');
+  });
+
+  // Hutang & Piutang
+  const bindDebtEl = (id, eventName, handler) => {
+    const el = $(id);
+    if (el) el.addEventListener(eventName, handler);
+  };
+
+  bindDebtEl('dash-debts-card', 'click', () => switchView('debts'));
+  bindDebtEl('btn-debts-back', 'click', () => switchView('dashboard'));
+  bindDebtEl('btn-debt-add', 'click', openDebtFormModal);
+
+  document.querySelectorAll('[data-debt-direction]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.debtDirection = btn.dataset.debtDirection === 'payable' ? 'payable' : 'receivable';
+      renderDebtsView();
+    });
+  });
+
+  document.querySelectorAll('[data-debt-form-direction]').forEach((btn) => {
+    btn.addEventListener('click', () => setDebtFormDirection(btn.dataset.debtFormDirection));
+  });
+
+  bindDebtEl('debt-amount', 'input', (e) => {
+    e.target.value = formatNumberInput(e.target.value);
+  });
+
+  bindDebtEl('debt-pay-amount', 'input', (e) => {
+    e.target.value = formatNumberInput(e.target.value);
+  });
+
+  bindDebtEl('debt-list', 'click', async (e) => {
+    const payBtn = e.target.closest('[data-debt-pay]');
+    if (payBtn) {
+      e.stopPropagation();
+      await openDebtPaymentModal(payBtn.dataset.debtPay);
+      return;
+    }
+    const openEl = e.target.closest('[data-debt-open]');
+    if (openEl) await openDebtDetailModal(openEl.dataset.debtOpen);
+  });
+
+  bindDebtEl('debt-list', 'keydown', async (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const openEl = e.target.closest('[data-debt-open]');
+    if (!openEl) return;
+    e.preventDefault();
+    await openDebtDetailModal(openEl.dataset.debtOpen);
+  });
+
+  bindDebtEl('form-debt', 'submit', async (e) => {
+    e.preventDefault();
+    const person = $('debt-person').value.trim();
+    if (!person) {
+      showToast('Isi nama orang lebih dulu.', 'error');
+      return;
+    }
+    const amount = parseRupiahInput($('debt-amount').value);
+    if (amount <= 0) {
+      showToast('Masukkan jumlah lebih dari Rp 0.', 'error');
+      return;
+    }
+
+    const direction = state.debtFormDirection;
+    await addDebt({
+      id: generateId('debt'),
+      direction,
+      person,
+      amount,
+      walletId: $('debt-wallet').value || null,
+      dueDate: $('debt-due-date').value || null,
+      note: $('debt-note').value,
+      date: toLocalDateInput(),
+      payments: []
+    });
+
+    state.debtDirection = direction;
+    closeModal('modal-debt-form');
+    showToast('Catatan utang disimpan.', 'success');
+    refreshActiveView();
+  });
+
+  bindDebtEl('btn-debt-detail-pay', 'click', async () => {
+    const id = $('btn-debt-detail-pay').dataset.debtId || state.activeDebtDetailId;
+    if (id) await openDebtPaymentModal(id);
+  });
+
+  bindDebtEl('btn-debt-detail-delete', 'click', async () => {
+    const id = $('btn-debt-detail-delete').dataset.debtId || state.activeDebtDetailId;
+    if (!id) return;
+    const debt = await getDebt(id);
+    if (!debt) return;
+    const ok = await askConfirm({
+      title: 'Hapus Catatan Utang?',
+      message: `Yakin ingin menghapus catatan ${debt.direction === 'receivable' ? 'piutang' : 'hutang'} "${debt.person}"? Transaksi yang sudah tercatat di Transaksi tidak ikut terhapus.`
+    });
+    if (!ok) return;
+    await deleteDebt(id);
+    closeModal('modal-debt-detail');
+    state.activeDebtDetailId = null;
+    showToast('Catatan utang dihapus.');
+    refreshActiveView();
+  });
+
+  bindDebtEl('form-debt-payment', 'submit', async (e) => {
+    e.preventDefault();
+    const debt = await getDebt(state.paymentDebtId);
+    if (!debt) return;
+    const metrics = computeDebtMetrics(debt);
+    const amount = parseRupiahInput($('debt-pay-amount').value);
+    if (amount <= 0) {
+      showToast('Masukkan nominal lebih dari Rp 0.', 'error');
+      return;
+    }
+    if (amount > metrics.remaining) {
+      showToast(`Nominal melebihi sisa ${formatRupiah(metrics.remaining)}.`, 'error');
+      return;
+    }
+
+    const date = $('debt-pay-date').value || toLocalDateInput();
+    const walletId = $('debt-pay-wallet').value || debt.walletId || state.wallets[0]?.id || DEFAULT_WALLET_ID;
+    const recordTx = $('debt-pay-record-tx').checked;
+    let txId = null;
+
+    if (recordTx) {
+      const isReceivable = debt.direction === 'receivable';
+      const type = isReceivable ? 'income' : 'expense';
+      const preferredCatId = isReceivable ? 'cat_inc_other' : 'cat_exp_other';
+      const category = state.categories.find((c) => c.id === preferredCatId)
+        || state.categories.find((c) => c.type === type);
+      const tx = await addTransaction({
+        id: generateId('tx'),
+        type,
+        amount,
+        walletId,
+        categoryId: category ? category.id : preferredCatId,
+        date,
+        time: toLocalTimeInput(),
+        note: isReceivable ? `Terima piutang dari ${debt.person}` : `Bayar utang ke ${debt.person}`
+      });
+      txId = tx.id;
+    }
+
+    const payment = {
+      id: generateId('dp'),
+      amount,
+      date,
+      walletId: recordTx ? walletId : (debt.walletId || null),
+      txId,
+      recordTransaction: recordTx,
+      createdAt: Date.now()
+    };
+    await saveDebt({ ...debt, payments: [...(debt.payments || []), payment] });
+
+    closeModal('modal-debt-payment');
+    showToast(recordTx ? 'Pembayaran dicatat dan masuk ke Transaksi.' : 'Pembayaran dicatat.', 'success');
+
+    const detailOpen = $('modal-debt-detail')?.classList.contains('is-open');
+    if (detailOpen && state.activeDebtDetailId === debt.id) {
+      const updated = await getDebt(debt.id);
+      if (updated) renderDebtDetailContent(updated);
+    }
+    refreshActiveView();
   });
 
   // Modal Close Handlers
