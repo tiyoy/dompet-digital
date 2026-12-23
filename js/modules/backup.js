@@ -238,12 +238,17 @@ export function validateBackupPayload(data) {
                 date: parsedPayDate ? parsedPayDate.date : (parsedDate ? parsedDate.date : toLocalDateInput()),
                 walletId: p.walletId ? String(p.walletId) : null,
                 txId: p.txId ? String(p.txId) : null,
+                note: String(p.note || '').trim(),
                 recordTransaction: p.recordTransaction !== false,
                 createdAt: Number(p.createdAt) || Date.now()
               };
             })
             .filter((p) => p.amount > 0)
         : [];
+      const isInstallment = debt.paymentMode === 'installment' && Number(debt.installmentCount) >= 2;
+      const parsedInstStart = isInstallment && debt.installmentStartDate
+        ? parseDateAndTime(debt.installmentStartDate)
+        : null;
       validDebts.push({
         id: String(debt.id),
         direction: debt.direction === 'payable' ? 'payable' : 'receivable',
@@ -253,6 +258,14 @@ export function validateBackupPayload(data) {
         walletId: debt.walletId ? String(debt.walletId) : null,
         date: parsedDate ? parsedDate.date : toLocalDateInput(),
         dueDate: parsedDue ? parsedDue.date : null,
+        paymentMode: isInstallment ? 'installment' : 'single',
+        installmentCount: isInstallment ? Math.min(120, Math.max(2, Math.round(Number(debt.installmentCount)))) : null,
+        installmentInterval: isInstallment
+          ? (['weekly', 'biweekly', 'monthly'].includes(debt.installmentInterval) ? debt.installmentInterval : 'monthly')
+          : null,
+        installmentStartDate: isInstallment
+          ? (parsedInstStart ? parsedInstStart.date : (parsedDue ? parsedDue.date : (parsedDate ? parsedDate.date : toLocalDateInput())))
+          : null,
         payments,
         createdAt: Number(debt.createdAt) || Date.now()
       });

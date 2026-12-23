@@ -289,12 +289,25 @@ function normalizeDebt(raw) {
             date: pDate,
             walletId: p.walletId || null,
             txId: p.txId || null,
+            note: String(p.note || '').trim(),
             recordTransaction: p.recordTransaction !== false,
             createdAt: Number(p.createdAt) || now
           };
         })
         .filter((p) => p.amount > 0)
     : [];
+
+  const isInstallment = raw.paymentMode === 'installment' && Number(raw.installmentCount) >= 2;
+  const installmentCount = isInstallment
+    ? Math.min(120, Math.max(2, Math.round(Number(raw.installmentCount))))
+    : null;
+  const installmentInterval = isInstallment
+    ? (['weekly', 'biweekly', 'monthly'].includes(raw.installmentInterval) ? raw.installmentInterval : 'monthly')
+    : null;
+  const rawStart = String(raw.installmentStartDate || '');
+  const installmentStartDate = isInstallment
+    ? (/^\d{4}-\d{2}-\d{2}$/.test(rawStart) ? rawStart : (dueDate || date))
+    : null;
 
   return {
     id: raw.id,
@@ -304,7 +317,11 @@ function normalizeDebt(raw) {
     note: String(raw.note || '').trim(),
     walletId: raw.walletId || null,
     date,
-    dueDate,
+    dueDate: isInstallment ? installmentStartDate : dueDate,
+    paymentMode: isInstallment ? 'installment' : 'single',
+    installmentCount,
+    installmentInterval,
+    installmentStartDate,
     payments,
     createdAt: Number(raw.createdAt) || now,
     updatedAt: now

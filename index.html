@@ -998,8 +998,44 @@
         </div>
 
         <div class="form-group">
+          <span class="form-label">Skema pembayaran</span>
+          <div class="segmented-control">
+            <button type="button" class="segmented-btn is-active" data-debt-payment-mode="single">Sekali bayar</button>
+            <button type="button" class="segmented-btn" data-debt-payment-mode="installment">Cicilan</button>
+          </div>
+        </div>
+
+        <div id="debt-single-due-wrap" class="form-group">
           <label for="debt-due-date" class="form-label">Jatuh tempo (opsional)</label>
           <input type="date" id="debt-due-date" class="form-control">
+        </div>
+
+        <div id="debt-installment-wrap" class="debt-installment-panel" hidden>
+          <div class="form-group">
+            <label for="debt-installment-count" class="form-label">Jumlah cicilan (tenor)</label>
+            <div class="debt-chip-row">
+              <button type="button" class="debt-quick-chip" data-inst-count="2">2x</button>
+              <button type="button" class="debt-quick-chip" data-inst-count="3">3x</button>
+              <button type="button" class="debt-quick-chip" data-inst-count="6">6x</button>
+              <button type="button" class="debt-quick-chip" data-inst-count="12">12x</button>
+            </div>
+            <input type="number" id="debt-installment-count" class="form-control" min="2" max="120" step="1" value="3" placeholder="Contoh: 3">
+          </div>
+          <div class="grid-2-always">
+            <div class="form-group">
+              <label for="debt-installment-interval" class="form-label">Frekuensi</label>
+              <select id="debt-installment-interval" class="form-control">
+                <option value="monthly">Bulanan</option>
+                <option value="biweekly">2 Mingguan</option>
+                <option value="weekly">Mingguan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="debt-installment-start" class="form-label">Jatuh tempo ke-1</label>
+              <input type="date" id="debt-installment-start" class="form-control">
+            </div>
+          </div>
+          <div id="debt-installment-preview" class="debt-installment-preview" aria-live="polite"></div>
         </div>
 
         <div class="form-group">
@@ -1008,7 +1044,7 @@
         </div>
 
         <div class="modal-footer-stack">
-          <button type="submit" class="btn btn-primary btn-block">Simpan catatan</button>
+          <button type="submit" id="btn-debt-form-submit" class="btn btn-primary btn-block">Simpan catatan</button>
           <button type="button" class="btn btn-secondary btn-block" data-close-modal="modal-debt-form">Batal</button>
         </div>
       </form>
@@ -1027,8 +1063,11 @@
       </div>
       <div id="debt-detail-body" class="debt-detail-body"></div>
       <div class="modal-footer-stack">
-        <button type="button" id="btn-debt-detail-pay" class="btn btn-primary btn-block">Catat pembayaran</button>
-        <button type="button" id="btn-debt-detail-delete" class="btn btn-ghost btn-block debt-delete-btn">Hapus catatan</button>
+        <button type="button" id="btn-debt-detail-pay" class="btn btn-primary btn-block">Bayar cicilan</button>
+        <div class="grid-2-always">
+          <button type="button" id="btn-debt-detail-edit" class="btn btn-secondary btn-block">Ubah / Cicilan</button>
+          <button type="button" id="btn-debt-detail-delete" class="btn btn-ghost btn-block debt-delete-btn">Hapus catatan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1037,18 +1076,30 @@
   <div id="modal-debt-payment" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debt-pay-title">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 id="debt-pay-title" class="modal-title">Catat Bayar</h2>
+        <h2 id="debt-pay-title" class="modal-title">Bayar Cicilan</h2>
         <button type="button" class="btn-icon" data-close-modal="modal-debt-payment" aria-label="Tutup"></button>
       </div>
       <p id="debt-pay-subtitle" class="section-subtitle"></p>
       <form id="form-debt-payment" class="settings-group">
+        <div class="form-group">
+          <span class="form-label">Jenis pembayaran</span>
+          <div class="segmented-control">
+            <button type="button" class="segmented-btn is-active" data-debt-pay-mode="installment">Bayar Cicilan</button>
+            <button type="button" class="segmented-btn" data-debt-pay-mode="full">Lunasi Semua</button>
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="debt-pay-amount" class="form-label">Nominal (Rp)</label>
           <div class="amount-input-wrap">
             <span class="amount-prefix">Rp</span>
             <input type="text" id="debt-pay-amount" class="form-control amount-input" inputmode="numeric" placeholder="0" required autocomplete="off">
           </div>
-          <span id="debt-pay-remaining-hint" class="picker-hint"></span>
+          <div id="debt-pay-quick-amounts" class="debt-chip-row"></div>
+          <div class="debt-pay-hints">
+            <span id="debt-pay-remaining-hint" class="picker-hint"></span>
+            <span id="debt-pay-after-hint" class="debt-pay-after-hint" aria-live="polite"></span>
+          </div>
         </div>
 
         <div class="form-group">
@@ -1061,6 +1112,11 @@
           <select id="debt-pay-wallet" class="form-control"></select>
         </div>
 
+        <div class="form-group">
+          <label for="debt-pay-note" class="form-label">Catatan cicilan (opsional)</label>
+          <input type="text" id="debt-pay-note" class="form-control" maxlength="100" placeholder="Contoh: Cicilan ke-1 via transfer">
+        </div>
+
         <label class="debt-pay-check">
           <input type="checkbox" id="debt-pay-record-tx" checked>
           <span>
@@ -1070,7 +1126,7 @@
         </label>
 
         <div class="modal-footer-stack">
-          <button type="submit" id="btn-debt-pay-submit" class="btn btn-primary btn-block">Bayar</button>
+          <button type="submit" id="btn-debt-pay-submit" class="btn btn-primary btn-block">Bayar cicilan</button>
           <button type="button" class="btn btn-secondary btn-block" data-close-modal="modal-debt-payment">Batal</button>
         </div>
       </form>
