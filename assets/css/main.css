@@ -25,6 +25,10 @@ body {
   transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 button,
 input,
 select,
@@ -145,6 +149,8 @@ svg {
   font-weight: 600;
   color: var(--text-secondary);
   text-align: left;
+  text-decoration: none;
+  cursor: pointer;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
@@ -258,6 +264,42 @@ svg {
   display: flex;
 }
 
+body.is-booting .view-section,
+body.is-boot-error .view-section {
+  display: none !important;
+}
+
+/* Boot Loading & Persistent Error States */
+.app-loading {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.app-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--color-expense-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-expense-soft);
+  color: var(--text-primary);
+}
+
+.app-error-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.app-error-desc {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
 /* Global Footer */
 .app-footer {
   margin-top: 28px;
@@ -305,6 +347,10 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 40px;
+  padding: 10px 6px;
+  margin: -10px -6px;
+  border-radius: var(--radius-sm);
 }
 
 .section-link:hover {
@@ -397,6 +443,7 @@ svg {
   color: var(--text-muted);
   font-size: 0.7rem;
   font-weight: 600;
+  text-decoration: none;
   transition: color var(--transition-fast);
 }
 
@@ -436,4 +483,15 @@ svg {
 
 .nav-fab-btn:active {
   transform: translateY(-10px) scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

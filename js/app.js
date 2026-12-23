@@ -6,11 +6,13 @@
 import { initDB } from './db/db.js';
 import {
   bindUIEvents,
+  finishBoot,
   initTheme,
   primeActiveViewShell,
   refreshCategories,
   refreshWallets,
   restoreInitialView,
+  showBootError,
   showToast
 } from './modules/ui.js';
 import { runAutoBackupIfDue } from './modules/backup.js';
@@ -103,6 +105,7 @@ async function bootstrap() {
   primeActiveViewShell();
   registerServiceWorker();
   setupInstallPrompt();
+  document.getElementById('btn-retry-boot')?.addEventListener('click', () => window.location.reload());
 
   try {
     await initDB();
@@ -110,6 +113,7 @@ async function bootstrap() {
     await initTheme();
     await Promise.all([refreshCategories(), refreshWallets()]);
     await restoreInitialView();
+    finishBoot();
 
     // Run scheduled Auto-Backup check in background
     const backupResult = await runAutoBackupIfDue();
@@ -122,7 +126,7 @@ async function bootstrap() {
     }
   } catch (err) {
     console.error('Initialization failed:', err);
-    showToast('Gagal memuat database lokal aplikasi.', 'error');
+    showBootError();
   }
 }
 

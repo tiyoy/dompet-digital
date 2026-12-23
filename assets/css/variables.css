@@ -5,20 +5,20 @@
 
 :root {
   /* Brand & Semantic Colors (Light Mode) */
-  --color-income: #158059;
-  --color-income-hover: #0F6A49;
+  --color-income: #0F6A49;
+  --color-income-hover: #0B563B;
   --color-income-soft: #E8F6F0;
   --color-income-border: #B7E4D1;
 
-  --color-expense: #DC2626;
-  --color-expense-hover: #B91C1C;
+  --color-expense: #C81E1E;
+  --color-expense-hover: #A31616;
   --color-expense-soft: #FEF2F2;
   --color-expense-border: #FECACA;
 
-  --color-amber: #D97706;
+  --color-amber: #A85206;
   --yellow: var(--color-amber);
-  --color-primary: #158059;
-  --color-primary-hover: #0F6A49;
+  --color-primary: #0F6A49;
+  --color-primary-hover: #0B563B;
   --color-primary-fg: #FFFFFF;
 
   /* Hero Balance Card (Deep Forest Emerald in both themes) */
@@ -26,7 +26,7 @@
   --hero-inner-bg: rgba(255, 255, 255, 0.10);
   --hero-ring: rgba(255, 255, 255, 0.06);
   --hero-text: #FFFFFF;
-  --hero-muted: rgba(236, 253, 245, 0.78);
+  --hero-muted: rgba(236, 253, 245, 0.9);
   --hero-clock: #F2B84B;
   --hero-dot-inc: #34D399;
   --hero-dot-exp: #FB7185;
@@ -41,7 +41,7 @@
   /* Text Colors */
   --text-primary: #111915;
   --text-secondary: #43524A;
-  --text-muted: #6A7A72;
+  --text-muted: #5A6A62;
   --text-inverse: #FFFFFF;
 
   /* Borders & Dividers */

@@ -1,0 +1,6 @@
+{
+  "ignoreRules": [
+    "status-dot"
+  ],
+  "ignorePaths": []
+}

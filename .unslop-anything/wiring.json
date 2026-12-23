@@ -1,0 +1,1651 @@
+{
+  "version": 1,
+  "targets": [
+    "index.html",
+    "sw.js",
+    "js/app.js",
+    "js/db/db.js",
+    "js/modules/ui.js",
+    "js/modules/reports.js",
+    "js/modules/ocr.js",
+    "js/modules/backup.js",
+    "js/utils/constants.js",
+    "assets/css/variables.css",
+    "assets/css/main.css",
+    "assets/css/components.css"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "index.html",
+      "file": "index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "./manifest.json",
+      "line": 12,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./favicon.ico",
+      "line": 13,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./assets/icons/icon-192.png",
+      "line": 14,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./assets/css/variables.css",
+      "line": 15,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./assets/css/main.css",
+      "line": 16,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./assets/css/components.css",
+      "line": 17,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://www.instagram.com/cecep.maulana_/",
+      "line": 680,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-sidebar-add",
+      "line": 53,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-sidebar-plus",
+      "line": 54,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-sidebar-transfer",
+      "line": 57,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-sidebar-transfer",
+      "line": 58,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-sidebar-scan",
+      "line": 61,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-sidebar-scan",
+      "line": 62,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-sidebar-theme",
+      "line": 65,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-sidebar-theme",
+      "line": 66,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "label-sidebar-theme",
+      "line": 67,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "network-status",
+      "line": 76,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "network-status-text",
+      "line": 78,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-install-pwa",
+      "line": 80,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "app-main",
+      "line": 85,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "view-dashboard",
+      "line": 87,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "hero-live-date",
+      "line": 93,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "hero-live-clock",
+      "line": 94,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-total-balance",
+      "line": 97,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-hero-subtitle",
+      "line": 98,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-month-income",
+      "line": 105,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-month-expense",
+      "line": 112,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-dash-install",
+      "line": 120,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-dash-install",
+      "line": 121,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-wallets-grid",
+      "line": 126,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-debts-due-badge",
+      "line": 134,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-debts-card",
+      "line": 136,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-debts-dash",
+      "line": 138,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-debts-arrow",
+      "line": 140,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-debt-receivable",
+      "line": 145,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-debt-payable",
+      "line": 150,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "qa-scan",
+      "line": 157,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-qa-scan",
+      "line": 158,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "qa-transfer",
+      "line": 164,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-qa-transfer",
+      "line": 165,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "qa-wallet",
+      "line": 171,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-qa-wallet",
+      "line": 172,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "qa-backup",
+      "line": 178,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-qa-backup",
+      "line": 179,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-month-count",
+      "line": 191,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-avg-daily",
+      "line": 195,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-max-expense",
+      "line": 199,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-month-net",
+      "line": 203,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-see-all-tx",
+      "line": 210,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "dash-recent-container",
+      "line": 213,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "view-transactions",
+      "line": 217,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-picker-prev",
+      "line": 228,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-picker-title",
+      "line": 229,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-picker-next",
+      "line": 230,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-picker-body",
+      "line": 232,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-picker-hint",
+      "line": 233,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-period-label",
+      "line": 236,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-period-net",
+      "line": 243,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-period-delta",
+      "line": 244,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-period-income",
+      "line": 251,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-period-expense",
+      "line": 258,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-stat-income",
+      "line": 267,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-stat-expense",
+      "line": 271,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-stat-inc-count",
+      "line": 275,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-stat-avg-inc",
+      "line": 279,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-stat-active-days",
+      "line": 283,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-stat-avg-day",
+      "line": 287,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-insight-banner",
+      "line": 292,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-wallet-summary-wrap",
+      "line": 295,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-wallet-summary-card",
+      "line": 297,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-inc-breakdown-wrap",
+      "line": 302,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-inc-breakdown",
+      "line": 304,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-exp-breakdown-wrap",
+      "line": 306,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-exp-breakdown",
+      "line": 308,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-search",
+      "line": 315,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-search",
+      "line": 316,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-type",
+      "line": 319,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-wallet",
+      "line": 325,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "filter-category",
+      "line": 328,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-reset-filter",
+      "line": 331,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-count-label",
+      "line": 335,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-list-container",
+      "line": 336,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-load-more",
+      "line": 337,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "view-debts",
+      "line": 341,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-debts-back",
+      "line": 343,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-debt-add",
+      "line": 348,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-debt-add",
+      "line": 349,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-stat-unpaid",
+      "line": 362,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-stat-due-week",
+      "line": 366,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-stat-paid-month",
+      "line": 370,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-list",
+      "line": 374,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "view-reports",
+      "line": 378,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "rep-month-select",
+      "line": 383,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "rep-year-select",
+      "line": 387,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "rep-income",
+      "line": 395,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "rep-expense",
+      "line": 399,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "rep-net",
+      "line": 403,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "rep-count",
+      "line": 407,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvas-bar-chart",
+      "line": 421,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "canvas-donut-chart",
+      "line": 434,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "donut-legend",
+      "line": 436,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-compare-reset",
+      "line": 444,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "compare-month-a",
+      "line": 450,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-compare-swap",
+      "line": 453,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "compare-month-b",
+      "line": 457,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "compare-metrics-card",
+      "line": 462,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "compare-cat-list",
+      "line": 471,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "annual-recap-title",
+      "line": 476,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-export-report-csv",
+      "line": 477,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "annual-recap-bars",
+      "line": 480,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "view-settings",
+      "line": 486,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settings-panel-general",
+      "line": 495,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "setting-font-select",
+      "line": 514,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "pwa-install-status",
+      "line": 553,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-settings-install",
+      "line": 555,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-settings-install",
+      "line": 556,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-dl-month-csv",
+      "line": 566,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-set-month",
+      "line": 567,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-dl-year-csv",
+      "line": 570,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-set-year",
+      "line": 571,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-print-pdf",
+      "line": 574,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-set-pdf",
+      "line": 575,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "setting-backup-freq",
+      "line": 586,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "backup-folder-status",
+      "line": 596,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-pick-folder",
+      "line": 599,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-clear-folder",
+      "line": 600,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "backup-last-status",
+      "line": 603,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-create-snapshot",
+      "line": 604,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "snapshot-list",
+      "line": 605,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-export-json",
+      "line": 609,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-set-exp-json",
+      "line": 610,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-export-all-csv",
+      "line": 616,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-set-exp-csv",
+      "line": 617,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-import-json",
+      "line": 623,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-set-imp-json",
+      "line": 624,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "input-import-file",
+      "line": 631,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-open-reset-modal",
+      "line": 637,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-set-trash",
+      "line": 638,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settings-panel-income",
+      "line": 649,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settings-income-list",
+      "line": 651,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-add-income-cat",
+      "line": 652,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settings-panel-expense",
+      "line": 657,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settings-expense-list",
+      "line": 659,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-add-expense-cat",
+      "line": 660,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settings-panel-wallets",
+      "line": 665,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "settings-wallet-list",
+      "line": 667,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-open-wallet-modal",
+      "line": 668,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-settings-transfer",
+      "line": 669,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-fab-add",
+      "line": 697,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-ocr",
+      "line": 711,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-modal-title",
+      "line": 714,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-ocr-camera",
+      "line": 722,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-ocr-camera",
+      "line": 723,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-ocr-upload",
+      "line": 726,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-ocr-upload",
+      "line": 727,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "input-ocr-camera",
+      "line": 731,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "input-ocr-upload",
+      "line": 732,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-preview-wrap",
+      "line": 734,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-preview-img",
+      "line": 735,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-progress-wrap",
+      "line": 738,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-progress-text",
+      "line": 739,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-progress-bar",
+      "line": 741,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-result-card",
+      "line": 745,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-res-amount",
+      "line": 748,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-res-note",
+      "line": 752,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-res-date",
+      "line": 756,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-res-cat",
+      "line": 760,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "ocr-res-raw",
+      "line": 764,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-ocr-apply",
+      "line": 769,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-transaction",
+      "line": 776,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-modal-title",
+      "line": 779,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "form-transaction",
+      "line": 782,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-id",
+      "line": 783,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-tx-scan-shortcut",
+      "line": 789,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "icon-tx-scan",
+      "line": 790,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-amount",
+      "line": 798,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-wallet",
+      "line": 804,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-category-chips",
+      "line": 809,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-category",
+      "line": 810,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-date",
+      "line": 816,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-time",
+      "line": 820,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "tx-note",
+      "line": 826,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-submit-tx",
+      "line": 830,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-transfer",
+      "line": 838,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "transfer-modal-title",
+      "line": 841,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "form-transfer",
+      "line": 844,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "transfer-from",
+      "line": 848,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "transfer-to",
+      "line": 852,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "transfer-amount",
+      "line": 859,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "transfer-date",
+      "line": 865,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "transfer-time",
+      "line": 869,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "transfer-note",
+      "line": 874,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-wallet",
+      "line": 885,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wallet-modal-title",
+      "line": 888,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "form-wallet",
+      "line": 891,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wallet-id",
+      "line": 892,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wallet-name",
+      "line": 895,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wallet-kind",
+      "line": 900,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wallet-initial",
+      "line": 908,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wallet-icon-picker",
+      "line": 913,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "wallet-color-picker",
+      "line": 917,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-delete-wallet-modal",
+      "line": 920,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-category",
+      "line": 929,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cat-modal-title",
+      "line": 932,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "form-category",
+      "line": 935,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cat-id",
+      "line": 936,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cat-name",
+      "line": 939,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cat-type",
+      "line": 943,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cat-icon-picker",
+      "line": 950,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "cat-color-picker",
+      "line": 954,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-delete-cat-modal",
+      "line": 957,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-debt-form",
+      "line": 966,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-form-modal-title",
+      "line": 969,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "form-debt",
+      "line": 972,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-form-id",
+      "line": 973,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-person",
+      "line": 984,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-amount",
+      "line": 991,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-wallet",
+      "line": 997,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-single-due-wrap",
+      "line": 1008,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-due-date",
+      "line": 1010,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-installment-wrap",
+      "line": 1013,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-installment-count",
+      "line": 1022,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-installment-interval",
+      "line": 1027,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-installment-start",
+      "line": 1035,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-installment-preview",
+      "line": 1038,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-note",
+      "line": 1043,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-debt-form-submit",
+      "line": 1047,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-debt-detail",
+      "line": 1055,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-detail-title",
+      "line": 1059,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-detail-direction",
+      "line": 1060,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-detail-body",
+      "line": 1064,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-debt-detail-pay",
+      "line": 1066,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-debt-detail-edit",
+      "line": 1068,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-debt-detail-delete",
+      "line": 1069,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-debt-payment",
+      "line": 1076,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-title",
+      "line": 1079,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-subtitle",
+      "line": 1082,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "form-debt-payment",
+      "line": 1083,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-amount",
+      "line": 1096,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-quick-amounts",
+      "line": 1098,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-remaining-hint",
+      "line": 1100,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-after-hint",
+      "line": 1101,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-date",
+      "line": 1107,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-wallet",
+      "line": 1112,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-note",
+      "line": 1117,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-record-tx",
+      "line": 1121,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "debt-pay-check-desc",
+      "line": 1124,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-debt-pay-submit",
+      "line": 1129,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-reset",
+      "line": 1137,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reset-modal-title",
+      "line": 1140,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "reset-confirm-input",
+      "line": 1148,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-confirm-reset",
+      "line": 1152,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "modal-confirm",
+      "line": 1158,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "confirm-modal-title",
+      "line": 1161,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-confirm-close",
+      "line": 1162,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "confirm-modal-message",
+      "line": 1164,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-confirm-cancel",
+      "line": 1166,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-confirm-ok",
+      "line": 1167,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "toast-container",
+      "line": 1173,
+      "file": "index.html"
+    },
+    {
+      "kind": "file",
+      "value": "sw.js",
+      "file": "sw.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/app.js",
+      "file": "js/app.js",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "./sw.js",
+      "line": 23,
+      "file": "js/app.js"
+    },
+    {
+      "kind": "file",
+      "value": "js/db/db.js",
+      "file": "js/db/db.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/ui.js",
+      "file": "js/modules/ui.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/reports.js",
+      "file": "js/modules/reports.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/ocr.js",
+      "file": "js/modules/ocr.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/modules/backup.js",
+      "file": "js/modules/backup.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "js/utils/constants.js",
+      "file": "js/utils/constants.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "assets/css/variables.css",
+      "file": "assets/css/variables.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "assets/css/main.css",
+      "file": "assets/css/main.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "assets/css/components.css",
+      "file": "assets/css/components.css",
+      "line": 1
+    }
+  ]
+}

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./assets/css/main.css">
   <link rel="stylesheet" href="./assets/css/components.css">
 </head>
-<body>
+<body class="is-booting">
   <div class="app-layout">
     <!-- ==================== DESKTOP LEFT SIDEBAR ==================== -->
     <aside class="desktop-sidebar" aria-label="Navigasi utama">
@@ -31,22 +31,22 @@
       </div>
 
       <nav class="sidebar-nav">
-        <button type="button" class="sidebar-nav-item is-active" data-view="dashboard" aria-current="page">
+        <a href="#dashboard" class="sidebar-nav-item is-active" data-view="dashboard" aria-current="page">
           <span data-nav-icon="home"></span>
           <span>Dashboard</span>
-        </button>
-        <button type="button" class="sidebar-nav-item" data-view="transactions">
+        </a>
+        <a href="#transactions" class="sidebar-nav-item" data-view="transactions">
           <span data-nav-icon="list"></span>
           <span>Transaksi</span>
-        </button>
-        <button type="button" class="sidebar-nav-item" data-view="reports">
+        </a>
+        <a href="#reports" class="sidebar-nav-item" data-view="reports">
           <span data-nav-icon="chart"></span>
           <span>Laporan</span>
-        </button>
-        <button type="button" class="sidebar-nav-item" data-view="settings">
+        </a>
+        <a href="#settings" class="sidebar-nav-item" data-view="settings">
           <span data-nav-icon="settings"></span>
           <span>Pengaturan</span>
-        </button>
+        </a>
       </nav>
 
       <div class="sidebar-actions">
@@ -82,9 +82,17 @@
     </aside>
 
     <!-- ==================== MAIN CONTENT ==================== -->
-    <main id="app-main" class="app-main">
+    <main id="app-main" class="app-main" aria-busy="true">
+      <div id="app-loading" class="app-loading" role="status" aria-live="polite">Memuat data dompet…</div>
+      <div id="app-error" class="app-error" role="alert" hidden>
+        <h2 class="app-error-title">Data dompet tidak bisa dimuat</h2>
+        <p class="app-error-desc">Aplikasi gagal membuka penyimpanan lokal (IndexedDB). Data yang sudah ada tidak dihapus. Muat ulang halaman; jika masih gagal, periksa mode privat browser atau ruang penyimpanan perangkat.</p>
+        <button type="button" id="btn-retry-boot" class="btn btn-primary btn-sm">Muat ulang</button>
+      </div>
+
       <!-- ==================== DASHBOARD VIEW ==================== -->
       <section id="view-dashboard" class="view-section is-active" aria-label="Dashboard">
+        <h1 class="sr-only">Dashboard</h1>
         <!-- Deep Forest Emerald Hero Balance Card -->
         <div class="hero-card">
           <div class="hero-top">
@@ -94,22 +102,22 @@
               <div id="hero-live-clock" class="hero-clock tabular-nums">00:00:00</div>
             </div>
           </div>
-          <div id="dash-total-balance" class="hero-balance tabular-nums">Rp 0</div>
-          <div id="dash-hero-subtitle" class="hero-subtitle">Semua waktu · 0 transaksi</div>
+          <div id="dash-total-balance" class="hero-balance tabular-nums">—</div>
+          <div id="dash-hero-subtitle" class="hero-subtitle">Memuat data…</div>
           <div class="hero-metrics">
             <div class="hero-metric-box">
               <span class="hero-metric-label">
                 <span class="dot-indicator is-income"></span>
                 <span>Pemasukan bulan ini</span>
               </span>
-              <span id="dash-month-income" class="hero-metric-value tabular-nums">Rp 0</span>
+              <span id="dash-month-income" class="hero-metric-value tabular-nums">—</span>
             </div>
             <div class="hero-metric-box">
               <span class="hero-metric-label">
                 <span class="dot-indicator is-expense"></span>
                 <span>Pengeluaran bulan ini</span>
               </span>
-              <span id="dash-month-expense" class="hero-metric-value tabular-nums">Rp 0</span>
+              <span id="dash-month-expense" class="hero-metric-value tabular-nums">—</span>
             </div>
           </div>
         </div>
@@ -152,31 +160,31 @@
           </span>
         </button>
 
-        <!-- 4-Card Quick Action Strip (Exact Order from 1.jpeg) -->
+        <!-- 4-Card Quick Action Strip -->
         <div class="grid-4">
           <button type="button" id="qa-scan" class="quick-action-card">
-            <span class="quick-action-icon" style="background-color: #158059;" id="icon-qa-scan"></span>
+            <span class="quick-action-icon qa-icon-scan" id="icon-qa-scan"></span>
             <span class="quick-action-text">
               <span class="quick-action-title">Scan Struk</span>
               <span class="quick-action-desc">Foto / upload struk, total terbaca otomatis</span>
             </span>
           </button>
           <button type="button" id="qa-transfer" class="quick-action-card">
-            <span class="quick-action-icon" style="background-color: #2563EB;" id="icon-qa-transfer"></span>
+            <span class="quick-action-icon qa-icon-transfer" id="icon-qa-transfer"></span>
             <span class="quick-action-text">
               <span class="quick-action-title">Pindah Saldo</span>
               <span class="quick-action-desc">Tunai &harr; Bank &harr; E-Wallet</span>
             </span>
           </button>
           <button type="button" id="qa-wallet" class="quick-action-card">
-            <span class="quick-action-icon" style="background-color: #7C3AED;" id="icon-qa-wallet"></span>
+            <span class="quick-action-icon qa-icon-wallet" id="icon-qa-wallet"></span>
             <span class="quick-action-text">
               <span class="quick-action-title">Tambah Dompet</span>
               <span class="quick-action-desc">Bank, e-wallet, atau tunai baru</span>
             </span>
           </button>
           <button type="button" id="qa-backup" class="quick-action-card">
-            <span class="quick-action-icon" style="background-color: #D97706;" id="icon-qa-backup"></span>
+            <span class="quick-action-icon qa-icon-backup" id="icon-qa-backup"></span>
             <span class="quick-action-text">
               <span class="quick-action-title">Ekspor Backup</span>
               <span class="quick-action-desc">Simpan cadangan JSON semua data</span>
@@ -213,13 +221,14 @@
         <div id="dash-recent-container" class="tx-groups-wrap"></div>
       </section>
 
-      <!-- ==================== TRANSAKSI VIEW (2.jpeg - 5.jpeg) ==================== -->
+      <!-- ==================== TRANSAKSI VIEW ==================== -->
       <section id="view-transactions" class="view-section" aria-label="Transaksi">
-        <div class="segmented-control" role="tablist" aria-label="Periode transaksi">
-          <button type="button" class="segmented-btn is-active" data-tx-period="daily">Harian</button>
-          <button type="button" class="segmented-btn" data-tx-period="weekly">Mingguan</button>
-          <button type="button" class="segmented-btn" data-tx-period="monthly">Bulanan</button>
-          <button type="button" class="segmented-btn" data-tx-period="annual">Tahunan</button>
+        <h1 class="sr-only">Transaksi</h1>
+        <div class="segmented-control" role="radiogroup" aria-label="Periode transaksi">
+          <button type="button" class="segmented-btn is-active" data-tx-period="daily" role="radio" aria-checked="true">Harian</button>
+          <button type="button" class="segmented-btn" data-tx-period="weekly" role="radio" aria-checked="false">Mingguan</button>
+          <button type="button" class="segmented-btn" data-tx-period="monthly" role="radio" aria-checked="false">Bulanan</button>
+          <button type="button" class="segmented-btn" data-tx-period="annual" role="radio" aria-checked="false">Tahunan</button>
         </div>
 
         <!-- Interactive Calendar / Month / Year Picker Card -->
@@ -275,7 +284,7 @@
             <span id="tx-stat-inc-count" class="kpi-value tabular-nums">0x</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Rata&sup2; / Pemasukan</span>
+            <span class="kpi-label">Rata-rata per pemasukan</span>
             <span id="tx-stat-avg-inc" class="kpi-value tabular-nums">Rp 0</span>
           </div>
           <div class="kpi-card">
@@ -283,7 +292,7 @@
             <span id="tx-stat-active-days" class="kpi-value tabular-nums">0 hari</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Rata&sup2; / Hari</span>
+            <span class="kpi-label">Rata-rata masuk / hari</span>
             <span id="tx-stat-avg-day" class="kpi-value tabular-nums">Rp 0</span>
           </div>
         </div>
@@ -293,18 +302,18 @@
 
         <!-- Ringkasan Per Dompet -->
         <div id="tx-wallet-summary-wrap" hidden>
-          <div class="settings-section-label">RINGKASAN PER DOMPET</div>
+          <div class="settings-section-label">Ringkasan per dompet</div>
           <div id="tx-wallet-summary-card" class="card"></div>
         </div>
 
         <!-- Pemasukan Per Sumber & Pengeluaran Per Kategori -->
         <div class="grid-2">
           <div id="tx-inc-breakdown-wrap" hidden>
-            <div class="settings-section-label">PEMASUKAN PER SUMBER</div>
+            <div class="settings-section-label">Pemasukan per sumber</div>
             <div id="tx-inc-breakdown" class="card breakdown-list"></div>
           </div>
           <div id="tx-exp-breakdown-wrap" hidden>
-            <div class="settings-section-label">PENGELUARAN PER KATEGORI</div>
+            <div class="settings-section-label">Pengeluaran per kategori</div>
             <div id="tx-exp-breakdown" class="card breakdown-list"></div>
           </div>
         </div>
@@ -313,6 +322,7 @@
         <div class="card filter-panel">
           <div class="search-wrap">
             <span id="icon-search" class="search-icon"></span>
+            <label for="filter-search" class="sr-only">Cari transaksi</label>
             <input type="search" id="filter-search" class="form-control search-input" placeholder="Cari catatan, kategori, atau dompet..." autocomplete="off">
           </div>
           <div class="filter-row">
@@ -332,13 +342,14 @@
           </div>
         </div>
 
-        <div class="settings-section-label" id="tx-count-label">SEMUA TRANSAKSI (0)</div>
+        <div class="settings-section-label" id="tx-count-label">Semua transaksi (0)</div>
         <div id="tx-list-container" class="tx-groups-wrap"></div>
         <button type="button" id="btn-load-more" class="btn btn-secondary btn-block" hidden>Muat Lebih Banyak</button>
       </section>
 
       <!-- ==================== HUTANG & PIUTANG VIEW ==================== -->
       <section id="view-debts" class="view-section" aria-label="Hutang &amp; Piutang">
+        <h1 class="sr-only">Hutang &amp; Piutang</h1>
         <div class="debt-view-header">
           <button type="button" id="btn-debts-back" class="btn-icon" aria-label="Kembali ke Dashboard"></button>
           <div class="debt-view-title-wrap">
@@ -351,9 +362,9 @@
           </button>
         </div>
 
-        <div class="segmented-control debt-direction-control" role="tablist" aria-label="Arah catatan utang">
-          <button type="button" class="segmented-btn is-active" data-debt-direction="receivable">Orang utang ke saya</button>
-          <button type="button" class="segmented-btn" data-debt-direction="payable">Saya utang ke orang</button>
+        <div class="segmented-control debt-direction-control" role="radiogroup" aria-label="Arah catatan utang">
+          <button type="button" class="segmented-btn is-active" data-debt-direction="receivable" role="radio" aria-checked="true">Orang utang ke saya</button>
+          <button type="button" class="segmented-btn" data-debt-direction="payable" role="radio" aria-checked="false">Saya utang ke orang</button>
         </div>
 
         <div class="debt-summary-grid">
@@ -374,8 +385,9 @@
         <div id="debt-list" class="debt-list"></div>
       </section>
 
-      <!-- ==================== LAPORAN VIEW (6.jpeg) ==================== -->
+      <!-- ==================== LAPORAN VIEW ==================== -->
       <section id="view-reports" class="view-section" aria-label="Laporan">
+        <h1 class="sr-only">Laporan</h1>
         <!-- Top 2-Column Picker Row -->
         <div class="grid-2-always">
           <div class="form-group">
@@ -418,7 +430,8 @@
               </div>
             </div>
             <div class="chart-container">
-              <canvas id="canvas-bar-chart" class="chart-canvas" aria-label="Grafik batang pemasukan dan pengeluaran harian"></canvas>
+              <canvas id="canvas-bar-chart" class="chart-canvas" role="img" aria-label="Grafik batang pemasukan dan pengeluaran harian"></canvas>
+              <div id="bar-chart-summary" class="sr-only"></div>
             </div>
           </div>
 
@@ -431,7 +444,7 @@
             </div>
             <div class="donut-stack">
               <div class="donut-wrap">
-                <canvas id="canvas-donut-chart" class="donut-canvas" aria-label="Diagram lingkaran pengeluaran per kategori"></canvas>
+                <canvas id="canvas-donut-chart" class="donut-canvas" role="img" aria-label="Diagram lingkaran pengeluaran per kategori"></canvas>
               </div>
               <div id="donut-legend" class="chart-legend"></div>
             </div>
@@ -464,7 +477,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Pengeluaran per kategori — A vs B</h2>
+              <h2 class="card-title">Pengeluaran per kategori: A vs B</h2>
               <p class="section-subtitle">Bilah hijau = Bulan A, bilah kuning = Bulan B.</p>
             </div>
           </div>
@@ -482,32 +495,33 @@
         </div>
       </section>
 
-      <!-- ==================== PENGATURAN VIEW (7.jpeg - 10.jpeg) ==================== -->
+      <!-- ==================== PENGATURAN VIEW ==================== -->
       <section id="view-settings" class="view-section" aria-label="Pengaturan">
-        <div class="segmented-control" role="tablist" aria-label="Submenu Pengaturan">
-          <button type="button" class="segmented-btn is-active" data-settings-tab="general">Umum</button>
-          <button type="button" class="segmented-btn" data-settings-tab="income">Pemasukan</button>
-          <button type="button" class="segmented-btn" data-settings-tab="expense">Pengeluaran</button>
-          <button type="button" class="segmented-btn" data-settings-tab="wallets">Dompet</button>
+        <h1 class="sr-only">Pengaturan</h1>
+        <div class="segmented-control" role="radiogroup" aria-label="Submenu Pengaturan">
+          <button type="button" class="segmented-btn is-active" data-settings-tab="general" role="radio" aria-checked="true">Umum</button>
+          <button type="button" class="segmented-btn" data-settings-tab="income" role="radio" aria-checked="false">Pemasukan</button>
+          <button type="button" class="segmented-btn" data-settings-tab="expense" role="radio" aria-checked="false">Pengeluaran</button>
+          <button type="button" class="segmented-btn" data-settings-tab="wallets" role="radio" aria-checked="false">Dompet</button>
         </div>
 
-        <!-- Tab 1: Umum (7.jpeg) -->
+        <!-- Tab 1: Umum -->
         <div id="settings-panel-general" class="settings-panel is-active">
           <div>
-            <div class="settings-section-label">TAMPILAN</div>
+            <div class="settings-section-label">Tampilan</div>
             <div class="card settings-group">
               <span class="form-label">Tema aplikasi</span>
               <div class="segmented-control" role="radiogroup" aria-label="Pilih tema tampilan">
-                <button type="button" class="segmented-btn" data-theme-choice="system">Otomatis</button>
-                <button type="button" class="segmented-btn" data-theme-choice="light">Terang</button>
-                <button type="button" class="segmented-btn" data-theme-choice="dark">Gelap</button>
+                <button type="button" class="segmented-btn" data-theme-choice="system" role="radio" aria-checked="false">Otomatis</button>
+                <button type="button" class="segmented-btn" data-theme-choice="light" role="radio" aria-checked="false">Terang</button>
+                <button type="button" class="segmented-btn" data-theme-choice="dark" role="radio" aria-checked="false">Gelap</button>
               </div>
               <p class="picker-hint">Otomatis mengikuti pengaturan tema perangkat.</p>
             </div>
           </div>
 
           <div>
-            <div class="settings-section-label">FONT APLIKASI</div>
+            <div class="settings-section-label">Font aplikasi</div>
             <div class="card settings-group">
               <div class="form-group">
                 <label for="setting-font-select" class="form-label">Pilih font</label>
@@ -536,16 +550,17 @@
                     <option value="Space Mono">Space Mono</option>
                   </optgroup>
                 </select>
+                <p class="picker-hint">Font kustom diunduh sekali saat online, lalu tersimpan untuk dipakai offline.</p>
               </div>
               <div class="font-preview-box">
                 <div class="section-subtitle" style="margin-bottom: 4px;">Pratinjau</div>
-                <div class="tabular-nums">Catatan Keuangan — Rp1.234.567 · AaBbCc 0123456789</div>
+                <div class="tabular-nums">Catatan Keuangan: Rp1.234.567 · AaBbCc 0123456789</div>
               </div>
             </div>
           </div>
 
           <div>
-            <div class="settings-section-label">APLIKASI (PWA)</div>
+            <div class="settings-section-label">Aplikasi (PWA)</div>
             <div class="card settings-group">
               <div class="setting-row">
                 <div class="setting-info">
@@ -561,7 +576,7 @@
           </div>
 
           <div>
-            <div class="settings-section-label">LAPORAN</div>
+            <div class="settings-section-label">Laporan</div>
             <div class="stacked-list-card">
               <button type="button" id="btn-dl-month-csv" class="stacked-action-row">
                 <span class="stacked-action-icon" id="icon-set-month"></span>
@@ -579,13 +594,13 @@
           </div>
 
           <div>
-            <div class="settings-section-label">BACKUP &amp; DATA</div>
+            <div class="settings-section-label">Backup &amp; data</div>
             <div class="card settings-group" style="margin-bottom: 10px;">
               <div class="form-group">
                 <label for="setting-backup-freq" class="form-label">Frekuensi backup otomatis</label>
                 <select id="setting-backup-freq" class="form-control">
                   <option value="off">Nonaktif</option>
-                  <option value="daily">Harian — setiap hari pertama dibuka</option>
+                  <option value="daily">Harian (setiap hari pertama dibuka)</option>
                   <option value="weekly">Mingguan</option>
                   <option value="monthly">Bulanan</option>
                 </select>
@@ -632,7 +647,7 @@
           </div>
 
           <div>
-            <div class="settings-section-label">ZONA BERBAHAYA</div>
+            <div class="settings-section-label">Zona berbahaya</div>
             <div class="stacked-list-card danger-card">
               <button type="button" id="btn-open-reset-modal" class="stacked-action-row">
                 <span class="stacked-action-icon" style="color: var(--color-expense);" id="icon-set-trash"></span>
@@ -645,25 +660,25 @@
           </div>
         </div>
 
-        <!-- Tab 2: Pemasukan (8.jpeg) -->
+        <!-- Tab 2: Pemasukan -->
         <div id="settings-panel-income" class="settings-panel">
-          <div class="settings-section-label">KATEGORI PEMASUKAN</div>
+          <div class="settings-section-label">Kategori pemasukan</div>
           <div id="settings-income-list" class="stacked-list-card"></div>
           <button type="button" id="btn-add-income-cat" class="btn btn-secondary btn-block">+ Tambah kategori pemasukan</button>
-          <p class="picker-hint">Ketuk "Ubah" untuk mengubah nama, ikon, atau warna kategori. Pakai tombol &uarr; &darr; di kanan untuk memindahkan urutan — langsung berlaku saat mencatat pemasukan.</p>
+          <p class="picker-hint">Ketuk "Ubah" untuk mengubah nama, ikon, atau warna kategori. Pakai tombol &uarr; &darr; di kanan untuk memindahkan urutan. Perubahan langsung berlaku saat mencatat pemasukan.</p>
         </div>
 
-        <!-- Tab 3: Pengeluaran (9.jpeg) -->
+        <!-- Tab 3: Pengeluaran -->
         <div id="settings-panel-expense" class="settings-panel">
-          <div class="settings-section-label">KATEGORI PENGELUARAN</div>
+          <div class="settings-section-label">Kategori pengeluaran</div>
           <div id="settings-expense-list" class="stacked-list-card"></div>
           <button type="button" id="btn-add-expense-cat" class="btn btn-secondary btn-block">+ Tambah kategori pengeluaran</button>
-          <p class="picker-hint">Ketuk "Ubah" untuk mengubah nama, ikon, atau warna kategori. Pakai tombol &uarr; &darr; di kanan untuk memindahkan urutan — langsung berlaku saat mencatat pengeluaran.</p>
+          <p class="picker-hint">Ketuk "Ubah" untuk mengubah nama, ikon, atau warna kategori. Pakai tombol &uarr; &darr; di kanan untuk memindahkan urutan. Perubahan langsung berlaku saat mencatat pengeluaran.</p>
         </div>
 
-        <!-- Tab 4: Dompet (10.jpeg) -->
+        <!-- Tab 4: Dompet -->
         <div id="settings-panel-wallets" class="settings-panel">
-          <div class="settings-section-label">DOMPET / REKENING</div>
+          <div class="settings-section-label">Dompet / rekening</div>
           <div id="settings-wallet-list" class="stacked-list-card"></div>
           <button type="button" id="btn-open-wallet-modal" class="btn btn-secondary btn-block">+ Tambah dompet baru</button>
           <button type="button" id="btn-settings-transfer" class="btn btn-secondary btn-block">&#8644; Pindah saldo antar dompet</button>
@@ -673,39 +688,37 @@
 
       <footer class="app-footer">
         &copy;
-        <script>
-          document.write(new Date().getFullYear());
-        </script>
-        - Dibuat dengan niat baik dan secangkir kopi oleh
+        <span id="footer-year"></span>
+        · Dibuat dengan niat baik dan secangkir kopi oleh
         <a href="https://www.instagram.com/cecep.maulana_/" target="_blank" rel="noopener noreferrer" style="color: var(--yellow);">Cecep Maulanaツ</a>
       </footer>
     </main>
   </div>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION (5 SLOTS + CENTER FAB) ==================== -->
-  <nav class="bottom-nav" aria-label="Navigasi utama">
-    <div class="bottom-nav-inner">
-      <button type="button" class="nav-item is-active" data-view="dashboard" aria-current="page">
-        <span data-nav-icon="home"></span>
-        <span>Dashboard</span>
-      </button>
-      <button type="button" class="nav-item" data-view="transactions">
-        <span data-nav-icon="list"></span>
-        <span>Transaksi</span>
-      </button>
-      <div class="nav-fab-slot">
-        <button type="button" id="btn-fab-add" class="nav-fab-btn" aria-label="Tambah transaksi" title="Tambah transaksi"></button>
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+      <div class="bottom-nav-inner">
+        <a href="#dashboard" class="nav-item is-active" data-view="dashboard" aria-current="page">
+          <span data-nav-icon="home"></span>
+          <span>Dashboard</span>
+        </a>
+        <a href="#transactions" class="nav-item" data-view="transactions">
+          <span data-nav-icon="list"></span>
+          <span>Transaksi</span>
+        </a>
+        <div class="nav-fab-slot">
+          <button type="button" id="btn-fab-add" class="nav-fab-btn" aria-label="Tambah transaksi" title="Tambah transaksi"></button>
+        </div>
+        <a href="#reports" class="nav-item" data-view="reports">
+          <span data-nav-icon="chart"></span>
+          <span>Laporan</span>
+        </a>
+        <a href="#settings" class="nav-item" data-view="settings">
+          <span data-nav-icon="settings"></span>
+          <span>Pengaturan</span>
+        </a>
       </div>
-      <button type="button" class="nav-item" data-view="reports">
-        <span data-nav-icon="chart"></span>
-        <span>Laporan</span>
-      </button>
-      <button type="button" class="nav-item" data-view="settings">
-        <span data-nav-icon="settings"></span>
-        <span>Pengaturan</span>
-      </button>
-    </div>
-  </nav>
+    </nav>
 
   <!-- ==================== MODAL: SCAN STRUK OCR ==================== -->
   <div id="modal-ocr" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocr-modal-title">
@@ -781,9 +794,9 @@
       </div>
       <form id="form-transaction" class="settings-group">
         <input type="hidden" id="tx-id">
-        <div class="segmented-control">
-          <button type="button" class="segmented-btn type-expense is-active" data-tx-type="expense">Pengeluaran</button>
-          <button type="button" class="segmented-btn type-income" data-tx-type="income">Pemasukan</button>
+        <div class="segmented-control" role="radiogroup" aria-label="Jenis transaksi">
+          <button type="button" class="segmented-btn type-expense is-active" data-tx-type="expense" role="radio" aria-checked="true">Pengeluaran</button>
+          <button type="button" class="segmented-btn type-income" data-tx-type="income" role="radio" aria-checked="false">Pemasukan</button>
         </div>
 
         <button type="button" id="btn-tx-scan-shortcut" class="btn btn-secondary btn-block btn-sm">
@@ -973,9 +986,9 @@
         <input type="hidden" id="debt-form-id">
         <div class="form-group">
           <span class="form-label">Arah catatan</span>
-          <div class="segmented-control">
-            <button type="button" class="segmented-btn type-income is-active" data-debt-form-direction="receivable">Orang utang ke saya</button>
-            <button type="button" class="segmented-btn type-expense" data-debt-form-direction="payable">Saya utang ke orang</button>
+          <div class="segmented-control" role="radiogroup" aria-label="Arah catatan hutang">
+            <button type="button" class="segmented-btn type-income is-active" data-debt-form-direction="receivable" role="radio" aria-checked="true">Orang utang ke saya</button>
+            <button type="button" class="segmented-btn type-expense" data-debt-form-direction="payable" role="radio" aria-checked="false">Saya utang ke orang</button>
           </div>
         </div>
 
@@ -999,9 +1012,9 @@
 
         <div class="form-group">
           <span class="form-label">Skema pembayaran</span>
-          <div class="segmented-control">
-            <button type="button" class="segmented-btn is-active" data-debt-payment-mode="single">Sekali bayar</button>
-            <button type="button" class="segmented-btn" data-debt-payment-mode="installment">Cicilan</button>
+          <div class="segmented-control" role="radiogroup" aria-label="Skema pembayaran">
+            <button type="button" class="segmented-btn is-active" data-debt-payment-mode="single" role="radio" aria-checked="true">Sekali bayar</button>
+            <button type="button" class="segmented-btn" data-debt-payment-mode="installment" role="radio" aria-checked="false">Cicilan</button>
           </div>
         </div>
 
@@ -1083,9 +1096,9 @@
       <form id="form-debt-payment" class="settings-group">
         <div class="form-group">
           <span class="form-label">Jenis pembayaran</span>
-          <div class="segmented-control">
-            <button type="button" class="segmented-btn is-active" data-debt-pay-mode="installment">Bayar Cicilan</button>
-            <button type="button" class="segmented-btn" data-debt-pay-mode="full">Lunasi Semua</button>
+          <div class="segmented-control" role="radiogroup" aria-label="Jenis pembayaran">
+            <button type="button" class="segmented-btn is-active" data-debt-pay-mode="installment" role="radio" aria-checked="true">Bayar Cicilan</button>
+            <button type="button" class="segmented-btn" data-debt-pay-mode="full" role="radio" aria-checked="false">Lunasi Semua</button>
           </div>
         </div>
 

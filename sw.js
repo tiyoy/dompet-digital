@@ -3,7 +3,8 @@
  * Uses Network-First (updating cache) when online, falling back seamlessly to Cache when offline.
  */
 
-const CACHE_NAME = 'dompet-digital-v16';
+const CACHE_NAME = 'dompet-digital-v17';
+const FONT_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 const STATIC_ASSETS = [
   './',
@@ -50,12 +51,14 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const isFontOrigin = FONT_ORIGINS.includes(url.origin);
+  if (url.origin !== self.location.origin && !isFontOrigin) return;
 
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
+        const cacheable = response && (response.status === 200 || (isFontOrigin && response.type === 'opaque'));
+        if (cacheable) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }
