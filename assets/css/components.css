@@ -1657,6 +1657,18 @@
   cursor: not-allowed;
 }
 
+@media (max-width: 639px) {
+  .reorder-stack {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+  .reorder-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .font-preview-box {
   background-color: var(--bg-surface-alt);
   border: 1px solid var(--border-color);

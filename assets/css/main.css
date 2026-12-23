@@ -347,9 +347,9 @@ body.is-boot-error .view-section {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 40px;
-  padding: 10px 6px;
-  margin: -10px -6px;
+  min-height: 44px;
+  padding: 12px 6px;
+  margin: -12px -6px;
   border-radius: var(--radius-sm);
 }
 

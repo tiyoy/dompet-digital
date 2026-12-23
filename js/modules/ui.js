@@ -1335,6 +1335,9 @@ async function openDebtDetailModal(id) {
 }
 
 function renderDebtDetailContent(debt) {
+  const detailModal = $('modal-debt-detail');
+  const activeBefore = document.activeElement;
+  const focusedDeleteId = activeBefore?.closest?.('#debt-detail-body') ? activeBefore.dataset?.debtPayDel || null : null;
   const metrics = computeDebtMetrics(debt);
   const status = getDebtStatus(debt);
   const today = toLocalDateInput();
@@ -1486,6 +1489,21 @@ function renderDebtDetailContent(debt) {
   if (editBtn) editBtn.dataset.debtId = debt.id;
   const deleteBtn = $('btn-debt-detail-delete');
   deleteBtn.dataset.debtId = debt.id;
+
+  if (detailModal?.classList.contains('is-open')) {
+    let restored = false;
+    if (focusedDeleteId) {
+      const btn = detailModal.querySelector(`[data-debt-pay-del="${CSS.escape(focusedDeleteId)}"]`);
+      restored = tryFocus(btn);
+    }
+    if (!restored) {
+      restored = activeBefore && detailModal.contains(activeBefore) && tryFocus(activeBefore);
+    }
+    if (!restored) {
+      const fallback = !payBtn.disabled ? payBtn : editBtn || deleteBtn;
+      tryFocus(fallback);
+    }
+  }
 }
 
 function buildQuickPayPresets(debt, metrics) {
@@ -2406,11 +2424,29 @@ function syncModalEnvironment() {
   });
 }
 
+function getOpenerFallbackSelector(el) {
+  if (!(el instanceof Element)) return null;
+  if (el.id) return `#${CSS.escape(el.id)}`;
+  const dataAttrs = ['data-debt-open', 'data-debt-pay', 'data-edit-cat', 'data-edit-wallet'];
+  for (const attr of dataAttrs) {
+    if (el.hasAttribute(attr)) return `[${attr}="${CSS.escape(el.getAttribute(attr))}"]`;
+  }
+  return null;
+}
+
+function tryFocus(el) {
+  if (!(el instanceof HTMLElement) || !document.contains(el) || el.disabled) return false;
+  if (!el.getClientRects().length) return false;
+  el.focus();
+  return document.activeElement === el;
+}
+
 function openModal(id) {
   const backdrop = $(id);
   if (!backdrop) return;
   const active = document.activeElement;
-  modalOpeners.set(id, active instanceof HTMLElement ? active : null);
+  const openerEl = active instanceof HTMLElement ? active : null;
+  modalOpeners.set(id, { el: openerEl, fallback: getOpenerFallbackSelector(openerEl) });
   if (!modalStack.includes(backdrop)) modalStack.push(backdrop);
   backdrop.classList.add('is-open');
   syncModalEnvironment();
@@ -2427,15 +2463,23 @@ function closeModal(id) {
   if (idx >= 0) modalStack.splice(idx, 1);
   syncModalEnvironment();
 
-  const opener = modalOpeners.get(id) || null;
+  const record = modalOpeners.get(id) || null;
   modalOpeners.delete(id);
+  const opener = record?.el || null;
+  const fallback = record?.fallback || null;
   const newTop = modalStack[modalStack.length - 1] || null;
 
   if (newTop) {
-    const target = opener && newTop.contains(opener) ? opener : getFocusableElements(newTop)[0];
+    if (opener && newTop.contains(opener) && tryFocus(opener)) return;
+    const target = getFocusableElements(newTop)[0];
     if (target) target.focus();
-  } else if (opener && document.contains(opener) && typeof opener.focus === 'function') {
-    opener.focus();
+    return;
+  }
+
+  if (opener && tryFocus(opener)) return;
+  if (fallback) {
+    const replacement = document.querySelector(fallback);
+    if (replacement && tryFocus(replacement)) return;
   }
 }
 

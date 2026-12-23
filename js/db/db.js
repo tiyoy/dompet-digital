@@ -13,6 +13,12 @@ import {
 } from '../utils/constants.js';
 
 let dbInstance = null;
+let transactionsCache = null;
+
+function sortTransactions(items) {
+  items.sort((a, b) => b.timestamp - a.timestamp || b.createdAt - a.createdAt);
+  return items;
+}
 
 function promisifyRequest(request) {
   return new Promise((resolve, reject) => {
@@ -149,6 +155,10 @@ export async function addTransaction(rawTx) {
   const tx = db.transaction('transactions', 'readwrite');
   tx.objectStore('transactions').add(record);
   await waitTransaction(tx);
+  if (transactionsCache) {
+    transactionsCache.push(record);
+    sortTransactions(transactionsCache);
+  }
   return record;
 }
 
@@ -158,6 +168,12 @@ export async function updateTransaction(rawTx) {
   const tx = db.transaction('transactions', 'readwrite');
   tx.objectStore('transactions').put(record);
   await waitTransaction(tx);
+  if (transactionsCache) {
+    const idx = transactionsCache.findIndex((item) => item.id === record.id);
+    if (idx >= 0) transactionsCache[idx] = record;
+    else transactionsCache.push(record);
+    sortTransactions(transactionsCache);
+  }
   return record;
 }
 
@@ -166,6 +182,10 @@ export async function deleteTransaction(id) {
   const tx = db.transaction('transactions', 'readwrite');
   tx.objectStore('transactions').delete(id);
   await waitTransaction(tx);
+  if (transactionsCache) {
+    const idx = transactionsCache.findIndex((item) => item.id === id);
+    if (idx >= 0) transactionsCache.splice(idx, 1);
+  }
 }
 
 export async function getTransaction(id) {
@@ -174,30 +194,30 @@ export async function getTransaction(id) {
   return promisifyRequest(tx.objectStore('transactions').get(id));
 }
 
-export async function getAllTransactions() {
+async function loadTransactions() {
+  if (transactionsCache) return transactionsCache;
   const db = await initDB();
   const tx = db.transaction('transactions', 'readonly');
   const items = await promisifyRequest(tx.objectStore('transactions').getAll());
-  items.sort((a, b) => b.timestamp - a.timestamp || b.createdAt - a.createdAt);
+  sortTransactions(items);
+  transactionsCache = items;
   return items;
+}
+
+export async function getAllTransactions() {
+  const items = await loadTransactions();
+  return items.slice();
 }
 
 export async function getTransactionsByMonth(monthStr) {
-  const db = await initDB();
-  const tx = db.transaction('transactions', 'readonly');
-  const index = tx.objectStore('transactions').index('month');
-  const items = await promisifyRequest(index.getAll(monthStr));
-  items.sort((a, b) => b.timestamp - a.timestamp || b.createdAt - a.createdAt);
-  return items;
+  const items = await loadTransactions();
+  return items.filter((item) => item.month === monthStr);
 }
 
 export async function getTransactionsByYear(yearStr) {
-  const db = await initDB();
-  const tx = db.transaction('transactions', 'readonly');
-  const index = tx.objectStore('transactions').index('year');
-  const items = await promisifyRequest(index.getAll(String(yearStr)));
-  items.sort((a, b) => b.timestamp - a.timestamp || b.createdAt - a.createdAt);
-  return items;
+  const year = String(yearStr);
+  const items = await loadTransactions();
+  return items.filter((item) => item.year === year);
 }
 
 /* ==================== Wallets CRUD ==================== */
@@ -409,6 +429,7 @@ export async function replaceAllData({ transactions = [], categories = [], walle
     if (item && item.id && item.person) debtStore.put(normalizeDebt(item));
   }
   await waitTransaction(tx);
+  transactionsCache = null;
 }
 
 export async function clearAllData() {
@@ -420,5 +441,6 @@ export async function clearAllData() {
   tx.objectStore('settings').clear();
   tx.objectStore('debts').clear();
   await waitTransaction(tx);
+  transactionsCache = null;
   await seedDefaultsIfEmpty();
 }
