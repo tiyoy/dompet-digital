@@ -2458,6 +2458,7 @@ function openModal(id) {
 function closeModal(id) {
   const backdrop = $(id);
   if (!backdrop) return;
+  if (id === 'modal-ocr') ocrScanSeq += 1;
   backdrop.classList.remove('is-open');
   const idx = modalStack.indexOf(backdrop);
   if (idx >= 0) modalStack.splice(idx, 1);
@@ -2492,11 +2493,15 @@ function setTxModalType(type, selectedCatId = null) {
   renderTxCategoryChips(type, selectedCatId);
 }
 
+let ocrScanSeq = 0;
+
 function openOcrModal() {
+  ocrScanSeq += 1;
   state.lastOcrResult = null;
   $('ocr-preview-wrap').hidden = true;
   $('ocr-preview-img').removeAttribute('src');
   $('ocr-progress-wrap').hidden = true;
+  $('ocr-progress-text').textContent = 'Memproses gambar...';
   $('ocr-progress-bar').style.transform = 'scaleX(0)';
   $('ocr-result-card').hidden = true;
   $('btn-ocr-apply').hidden = true;
@@ -2505,6 +2510,7 @@ function openOcrModal() {
 
 async function handleOcrFileSelected(file) {
   if (!file) return;
+  const scanId = ++ocrScanSeq;
   const previewUrl = URL.createObjectURL(file);
   $('ocr-preview-img').src = previewUrl;
   $('ocr-preview-wrap').hidden = false;
@@ -2514,10 +2520,12 @@ async function handleOcrFileSelected(file) {
 
   try {
     const parsed = await scanReceiptFile(file, state.categories, (pct, text) => {
+      if (scanId !== ocrScanSeq) return;
       const pctClamped = Math.max(0, Math.min(100, Number(pct) || 0));
       $('ocr-progress-bar').style.transform = `scaleX(${pctClamped / 100})`;
       $('ocr-progress-text').textContent = text;
     });
+    if (scanId !== ocrScanSeq) return;
 
     state.lastOcrResult = parsed;
     const catName = state.categoriesMap.get(parsed.categoryId)?.name || 'Lainnya';
@@ -2530,6 +2538,7 @@ async function handleOcrFileSelected(file) {
     $('btn-ocr-apply').hidden = false;
     showToast(parsed.amount > 0 ? 'Struk berhasil dipindai.' : 'Teks terbaca, silakan cek jumlah total.', 'success');
   } catch (err) {
+    if (scanId !== ocrScanSeq) return;
     $('ocr-progress-wrap').hidden = true;
     showToast(err.message || 'Gagal memindai struk.', 'error');
   } finally {

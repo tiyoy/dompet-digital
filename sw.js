@@ -3,7 +3,7 @@
  * Uses Network-First (updating cache) when online, falling back seamlessly to Cache when offline.
  */
 
-const CACHE_NAME = 'dompet-digital-v17';
+const CACHE_NAME = 'dompet-digital-v18';
 const FONT_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 const STATIC_ASSETS = [
